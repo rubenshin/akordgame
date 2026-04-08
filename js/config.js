@@ -23,10 +23,10 @@ const CONFIG = {
 };
 
 const SHOP_ITEMS = [
-  { id: "headphones",    name: "모니터 헤드폰",      icon: "🎧", desc: "Skill +3 영구",          price: 10000,      effect: { skill: 3 } },
+  { id: "headphones",    name: "모니터 헤드폰",      icon: "🎧", desc: "트랙 제작 시 Skill +1 추가", price: 10000,      effect: { skillPerTrack: 1 } },
   { id: "midi",          name: "미디 키보드",         icon: "🎹", desc: "트랙 퀄리티 +1등급",     price: 20000,      effect: { trackBonus: 1 } },
   { id: "daw",           name: "DAW 정품",            icon: "💻", desc: "자동 수익 x2",           price: 50000,      effect: { idleMult: 2 } },
-  { id: "monitor",       name: "모니터 스피커",       icon: "🔊", desc: "Skill +10 영구",         price: 150000,     effect: { skill: 10 } },
+  { id: "monitor",       name: "모니터 스피커",       icon: "🔊", desc: "강화 성공률 +15%",        price: 150000,     effect: { enhanceBonus: 0.15 } },
   { id: "acoustic",      name: "방음 처리",           icon: "🏠", desc: "자동 수익 x3",           price: 500000,     effect: { idleMult: 3 } },
   { id: "mpc",           name: "MPC",                 icon: "🎛️", desc: "트랙 퀄리티 +2등급",     price: 1000000,    effect: { trackBonus: 2 } },
   { id: "macpro",        name: "Mac Pro",             icon: "🖥️", desc: "클릭 수익 x2",           price: 3000000,    effect: { clickMult: 2 } },

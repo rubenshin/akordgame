@@ -17,6 +17,8 @@ function createDefaultState() {
     feverDuration: CONFIG.FEVER_DURATION,
     idleMoneyPerMin: CONFIG.BASE_IDLE_MONEY,
     trackQualityBonus: 0,
+    skillPerTrack: 0,
+    enhanceSuccessRate: CONFIG.ENHANCE_SUCCESS_RATE,
     allMultiplier: 1,
     // Timestamps
     lastSaveTime: Date.now(),
@@ -33,17 +35,20 @@ function recalcBonuses() {
   let vibeBonus = 0;
   let feverBonus = 0;
   let trackBonus = 0;
+  let skillPerTrack = 0;
+  let enhanceBonus = 0;
 
   // Walk owned shop items
   gs.ownedItems.forEach(function(itemId) {
     var item = SHOP_ITEMS.find(function(i) { return i.id === itemId; });
     if (!item) return;
     var e = item.effect;
-    if (e.clickMult)  clickMult  *= e.clickMult;
-    if (e.idleMult)   idleMult   *= e.idleMult;
-    if (e.allMult)    allMult    *= e.allMult;
-    if (e.trackBonus) trackBonus += e.trackBonus;
-    // skill is applied immediately at purchase, not recalculated here
+    if (e.clickMult)     clickMult    *= e.clickMult;
+    if (e.idleMult)      idleMult     *= e.idleMult;
+    if (e.allMult)       allMult      *= e.allMult;
+    if (e.trackBonus)    trackBonus   += e.trackBonus;
+    if (e.skillPerTrack) skillPerTrack += e.skillPerTrack;
+    if (e.enhanceBonus)  enhanceBonus += e.enhanceBonus;
   });
 
   // Walk owned upgrades
@@ -56,12 +61,14 @@ function recalcBonuses() {
     if (e.feverBonus) feverBonus += e.feverBonus;
   });
 
-  gs.clickMoney       = (CONFIG.BASE_CLICK_MONEY + clickBonus) * clickMult * allMult;
-  gs.vibePerClick     = CONFIG.VIBE_PER_CLICK + vibeBonus;
-  gs.feverDuration    = CONFIG.FEVER_DURATION + feverBonus;
-  gs.idleMoneyPerMin  = CONFIG.BASE_IDLE_MONEY * idleMult * allMult;
+  gs.clickMoney        = (CONFIG.BASE_CLICK_MONEY + clickBonus) * clickMult * allMult;
+  gs.vibePerClick      = CONFIG.VIBE_PER_CLICK + vibeBonus;
+  gs.feverDuration     = CONFIG.FEVER_DURATION + feverBonus;
+  gs.idleMoneyPerMin   = CONFIG.BASE_IDLE_MONEY * idleMult * allMult;
   gs.trackQualityBonus = trackBonus;
-  gs.allMultiplier    = allMult;
+  gs.skillPerTrack     = skillPerTrack;
+  gs.enhanceSuccessRate = CONFIG.ENHANCE_SUCCESS_RATE + enhanceBonus;
+  gs.allMultiplier     = allMult;
 }
 
 function saveGame() {

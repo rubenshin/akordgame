@@ -66,11 +66,11 @@ function onCharacterClick() {
 function startFever() {
   gs.fever = true;
 
-  var vibeTrack = document.getElementById("vibeTrack");
+  var vibeFill = document.getElementById("vibeFill");
   var feverBadge = document.getElementById("feverBadge");
   var game = document.getElementById("game");
 
-  vibeTrack.classList.add("fever-active");
+  vibeFill.classList.add("fever");
   feverBadge.classList.add("active");
   game.classList.add("fever-mode");
 
@@ -78,7 +78,7 @@ function startFever() {
   feverTimer = setTimeout(function() {
     gs.fever = false;
     gs.vibe = 0;
-    vibeTrack.classList.remove("fever-active");
+    vibeFill.classList.remove("fever");
     feverBadge.classList.remove("active");
     game.classList.remove("fever-mode");
     feverTimer = null;
@@ -98,10 +98,13 @@ function idleTick() {
 function togglePanel() {
   panelOpen = !panelOpen;
   var panel = document.querySelector(".bottom-panel");
+  var charArea = document.getElementById("charArea");
   if (panelOpen) {
     panel.classList.add("panel-open");
+    charArea.classList.add("shrunk");
   } else {
     panel.classList.remove("panel-open");
+    charArea.classList.remove("shrunk");
   }
 }
 
@@ -130,6 +133,7 @@ function switchTab(tabName, tabEl) {
   if (!panelOpen) {
     panelOpen = true;
     document.querySelector(".bottom-panel").classList.add("panel-open");
+    document.getElementById("charArea").classList.add("shrunk");
   }
 }
 
@@ -184,11 +188,6 @@ function buyShopItem(itemId) {
   gs.money -= item.price;
   gs.ownedItems.push(itemId);
 
-  // Apply immediate skill bonus
-  if (item.effect.skill) {
-    gs.skill += item.effect.skill;
-  }
-
   recalcBonuses();
   renderAll();
   renderCurrentTab();
@@ -233,8 +232,8 @@ function makeTrack() {
     released: false,
   };
 
-  // Making a track gives +2 skill
-  gs.skill += 2;
+  // Making a track gives +2 skill (+ bonus from equipment)
+  gs.skill += 2 + gs.skillPerTrack;
 
   gs.tracks.push(track);
   renderStats();
@@ -268,7 +267,7 @@ function enhanceTrack(track) {
 
   gs.skill -= CONFIG.ENHANCE_SKILL_COST;
 
-  if (Math.random() < CONFIG.ENHANCE_SUCCESS_RATE) {
+  if (Math.random() < gs.enhanceSuccessRate) {
     track.quality += 15;
     showToast("강화 성공! 퀄리티 +" + 15);
   } else {
