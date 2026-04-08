@@ -1,0 +1,55 @@
+"use strict";
+
+const CONFIG = {
+  BASE_CLICK_MONEY: 100,
+  VIBE_PER_CLICK: 3,
+  VIBE_MAX: 500,
+  FEVER_DURATION: 8000,
+  FEVER_MULTIPLIER: 2,
+  BASE_IDLE_MONEY: 80,
+  IDLE_INTERVAL: 1000,
+  SAVE_KEY: "akord_save",
+  AUTO_SAVE_INTERVAL: 30000,
+  RELEASE_QUALITY_THRESHOLDS: [
+    { minSkill: 0,   label: "F", fameGain: 0,  fameLoss: 5,  moneyMult: 0.2, successRate: 0.2 },
+    { minSkill: 10,  label: "D", fameGain: 2,  fameLoss: 3,  moneyMult: 0.5, successRate: 0.4 },
+    { minSkill: 25,  label: "C", fameGain: 5,  fameLoss: 1,  moneyMult: 1.0, successRate: 0.6 },
+    { minSkill: 50,  label: "B", fameGain: 10, fameLoss: 0,  moneyMult: 2.0, successRate: 0.8 },
+    { minSkill: 80,  label: "A", fameGain: 20, fameLoss: 0,  moneyMult: 4.0, successRate: 0.95 },
+    { minSkill: 120, label: "S", fameGain: 50, fameLoss: 0,  moneyMult: 8.0, successRate: 1.0 },
+  ],
+  ENHANCE_SKILL_COST: 5,
+  ENHANCE_SUCCESS_RATE: 0.6,
+};
+
+const SHOP_ITEMS = [
+  { id: "headphones",    name: "모니터 헤드폰",      icon: "🎧", desc: "Skill +3 영구",          price: 10000,      effect: { skill: 3 } },
+  { id: "midi",          name: "미디 키보드",         icon: "🎹", desc: "트랙 퀄리티 +1등급",     price: 20000,      effect: { trackBonus: 1 } },
+  { id: "daw",           name: "DAW 정품",            icon: "💻", desc: "자동 수익 x2",           price: 50000,      effect: { idleMult: 2 } },
+  { id: "monitor",       name: "모니터 스피커",       icon: "🔊", desc: "Skill +10 영구",         price: 150000,     effect: { skill: 10 } },
+  { id: "acoustic",      name: "방음 처리",           icon: "🏠", desc: "자동 수익 x3",           price: 500000,     effect: { idleMult: 3 } },
+  { id: "mpc",           name: "MPC",                 icon: "🎛️", desc: "트랙 퀄리티 +2등급",     price: 1000000,    effect: { trackBonus: 2 } },
+  { id: "macpro",        name: "Mac Pro",             icon: "🖥️", desc: "클릭 수익 x2",           price: 3000000,    effect: { clickMult: 2 } },
+  { id: "studio",        name: "스튜디오 임대",       icon: "🏢", desc: "자동 수익 x5",           price: 10000000,   effect: { idleMult: 5 } },
+  { id: "ssl",           name: "SSL 콘솔",            icon: "🎚️", desc: "트랙 퀄리티 +3등급",     price: 50000000,   effect: { trackBonus: 3 } },
+  { id: "label",         name: "레이블 설립",         icon: "🏛️", desc: "전체 수익 x3",           price: 200000000,  effect: { allMult: 3 } },
+  { id: "grammy_studio", name: "월드클래스 스튜디오", icon: "🌟", desc: "전체 수익 x5",           price: 1000000000, effect: { allMult: 5 } },
+];
+
+const UPGRADES = [
+  { id: "click1", name: "비트 작업 강화 I",    desc: "클릭당 +50원",    price: 5000,    effect: { clickBonus: 50 } },
+  { id: "click2", name: "비트 작업 강화 II",   desc: "클릭당 +150원",   price: 20000,   effect: { clickBonus: 150 } },
+  { id: "click3", name: "비트 작업 강화 III",  desc: "클릭당 +500원",   price: 80000,   effect: { clickBonus: 500 } },
+  { id: "click4", name: "비트 작업 강화 IV",   desc: "클릭당 +2,000원", price: 300000,  effect: { clickBonus: 2000 } },
+  { id: "click5", name: "비트 작업 강화 V",    desc: "클릭당 +10,000원",price: 1500000, effect: { clickBonus: 10000 } },
+  { id: "vibe1",  name: "바이브 부스터 I",     desc: "클릭당 Vibe +2",  price: 8000,    effect: { vibeBonus: 2 } },
+  { id: "vibe2",  name: "바이브 부스터 II",    desc: "클릭당 Vibe +5",  price: 50000,   effect: { vibeBonus: 5 } },
+  { id: "fever1", name: "피버 연장 I",         desc: "피버 +4초",       price: 30000,   effect: { feverBonus: 4000 } },
+  { id: "fever2", name: "피버 연장 II",        desc: "피버 +8초",       price: 200000,  effect: { feverBonus: 8000 } },
+];
+
+const TRACK_NAMES = {
+  adjectives: ["새벽", "차가운", "따뜻한", "몽환적인", "비 오는", "깊은", "고요한", "붉은", "푸른", "어둠 속"],
+  nouns: ["감성", "밤", "노을", "기억", "바다", "도시", "꿈", "빛", "그림자", "서울"],
+  genres: ["Lo-fi", "R&B", "Hip-hop", "Soul", "Jazz", "Trap", "Ambient", "Pop", "Funk", "Neo-Soul"],
+};
