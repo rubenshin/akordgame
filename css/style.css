@@ -659,6 +659,222 @@ body {
   100% { box-shadow: 0 0 16px rgba(240, 160, 48, 0.8); opacity: 1; }
 }
 
+/* ── Panel Open State ── */
+.bottom-panel.panel-open .panel-content {
+  height: 220px;
+}
+
+/* ── Fever Badge Active ── */
+.fever-badge.active {
+  display: block;
+}
+
+/* ── Fever Mode ── */
+.fever-mode .vibe-fill {
+  background: linear-gradient(90deg, #f0a030, #ffcc44);
+  animation: feverPulse 0.6s ease-in-out infinite alternate;
+}
+
+.fever-mode .scene-glow {
+  background: radial-gradient(ellipse at center, rgba(240, 160, 48, 0.22) 0%, transparent 70%);
+}
+
+/* ── Stats Grid ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-card-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.stat-card-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #5a4a77;
+  text-transform: uppercase;
+}
+
+.stat-card-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e8dff4;
+  line-height: 1;
+}
+
+/* ── Action Body (shop/upgrade) ── */
+.action-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Tracks ── */
+.tracks-header {
+  margin-bottom: 10px;
+}
+
+.make-track-btn {
+  width: 100%;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, rgba(167,139,202,0.18), rgba(167,139,202,0.08));
+  border: 1px solid rgba(167,139,202,0.35);
+  border-radius: 12px;
+  color: #c4b0e0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.make-track-btn:active {
+  background: rgba(167,139,202,0.28);
+  border-color: rgba(167,139,202,0.5);
+}
+
+.tracks-empty {
+  text-align: center;
+  padding: 24px 0;
+  font-size: 12px;
+  color: #5a4a77;
+  line-height: 1.6;
+}
+
+.track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.track-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(167,139,202,0.1);
+  border-radius: 12px;
+}
+
+.track-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.track-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e8dff4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-meta {
+  font-size: 10px;
+  color: #6a5a8a;
+  margin-top: 2px;
+}
+
+.q-label {
+  font-weight: 700;
+}
+
+.q-F { color: #888; }
+.q-D { color: #a78bca; }
+.q-C { color: #8ac4e8; }
+.q-B { color: #a8e88a; }
+.q-A { color: #e898bf; }
+.q-S { color: #f0a030; }
+
+.track-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.track-action-btn {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+.enhance-btn {
+  background: rgba(138,196,232,0.1);
+  border: 1px solid rgba(138,196,232,0.2);
+  color: #8ac4e8;
+}
+
+.enhance-btn:active {
+  background: rgba(138,196,232,0.2);
+}
+
+.release-btn {
+  background: rgba(168,232,138,0.1);
+  border: 1px solid rgba(168,232,138,0.2);
+  color: #a8e88a;
+}
+
+.release-btn:active {
+  background: rgba(168,232,138,0.2);
+}
+
+.track-released-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: #5a4a77;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ── Toast Notification ── */
+.game-toast {
+  position: absolute;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: rgba(30,20,50,0.95);
+  border: 1px solid rgba(167,139,202,0.3);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #e8dff4;
+  white-space: nowrap;
+  max-width: 90%;
+  white-space: normal;
+  text-align: center;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.game-toast.toast-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.game-toast.toast-error {
+  border-color: rgba(232,152,191,0.4);
+  color: #e898bf;
+}
+
 /* ── Touch optimization ── */
 .scene-area,
 .nav-tab,

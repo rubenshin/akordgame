@@ -1,1 +1,336 @@
 "use strict";
+
+var panelOpen = false;
+var currentTab = "stats";
+var feverTimer = null;
+
+// ── Init ────────────────────────────────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", function() {
+  var wasLoaded = loadGame();
+
+  if (wasLoaded) {
+    var offline = calcOfflineEarnings();
+    if (offline >= 1) {
+      gs.money += offline;
+      // Brief notification (use alert-style banner if desired; for now console log)
+      console.info("오프라인 수익: " + formatMoney(offline));
+    }
+  }
+
+  recalcBonuses();
+  renderAll();
+  renderCurrentTab();
+
+  // ── Event bindings ──
+  document.getElementById("sceneContainer").addEventListener("click", onCharacterClick);
+  document.getElementById("panelHandle").addEventListener("click", togglePanel);
+
+  // Nav tabs
+  var navTabs = document.querySelectorAll(".nav-tab");
+  navTabs.forEach(function(tab) {
+    tab.addEventListener("click", function() {
+      switchTab(tab.dataset.tab, tab);
+    });
+  });
+
+  // Delegated panel clicks
+  document.getElementById("panelContent").addEventListener("click", onPanelClick);
+
+  // ── Intervals ──
+  setInterval(idleTick, CONFIG.IDLE_INTERVAL);
+  setInterval(saveGame, CONFIG.AUTO_SAVE_INTERVAL);
+});
+
+// ── Character click ─────────────────────────────────────────────────────────
+function onCharacterClick() {
+  var earn = gs.fever
+    ? gs.clickMoney * CONFIG.FEVER_MULTIPLIER
+    : gs.clickMoney;
+
+  gs.money += earn;
+
+  if (!gs.fever) {
+    gs.vibe += gs.vibePerClick;
+    if (gs.vibe >= CONFIG.VIBE_MAX) {
+      gs.vibe = CONFIG.VIBE_MAX;
+      startFever();
+    }
+  }
+
+  showClickPopup(earn, gs.fever);
+  renderMoney();
+  renderVibe();
+}
+
+// ── Fever ────────────────────────────────────────────────────────────────────
+function startFever() {
+  gs.fever = true;
+
+  var vibeTrack = document.getElementById("vibeTrack");
+  var feverBadge = document.getElementById("feverBadge");
+  var game = document.getElementById("game");
+
+  vibeTrack.classList.add("fever-active");
+  feverBadge.classList.add("active");
+  game.classList.add("fever-mode");
+
+  if (feverTimer) clearTimeout(feverTimer);
+  feverTimer = setTimeout(function() {
+    gs.fever = false;
+    gs.vibe = 0;
+    vibeTrack.classList.remove("fever-active");
+    feverBadge.classList.remove("active");
+    game.classList.remove("fever-mode");
+    feverTimer = null;
+    renderVibe();
+  }, gs.feverDuration);
+
+  renderVibe();
+}
+
+// ── Idle tick ────────────────────────────────────────────────────────────────
+function idleTick() {
+  gs.money += gs.idleMoneyPerMin / 60;
+  renderMoney();
+}
+
+// ── Panel toggle ─────────────────────────────────────────────────────────────
+function togglePanel() {
+  panelOpen = !panelOpen;
+  var panel = document.querySelector(".bottom-panel");
+  if (panelOpen) {
+    panel.classList.add("panel-open");
+  } else {
+    panel.classList.remove("panel-open");
+  }
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(tabName, tabEl) {
+  currentTab = tabName;
+
+  // Update nav active state
+  var navTabs = document.querySelectorAll(".nav-tab");
+  navTabs.forEach(function(t) { t.classList.remove("active"); });
+  if (tabEl) tabEl.classList.add("active");
+
+  // Hide all tab content
+  var tabIds = ["tab-stats", "tab-tracks", "tab-shop", "tab-upgrade"];
+  tabIds.forEach(function(id) {
+    document.getElementById(id).style.display = "none";
+  });
+
+  // Show selected tab
+  var activeEl = document.getElementById("tab-" + tabName);
+  if (activeEl) activeEl.style.display = "";
+
+  renderCurrentTab();
+
+  // Open panel if closed
+  if (!panelOpen) {
+    panelOpen = true;
+    document.querySelector(".bottom-panel").classList.add("panel-open");
+  }
+}
+
+function renderCurrentTab() {
+  switch (currentTab) {
+    case "stats":   renderStatsTab();   break;
+    case "tracks":  renderTracksTab();  break;
+    case "shop":    renderShopTab();    break;
+    case "upgrade": renderUpgradeTab(); break;
+  }
+}
+
+// ── Delegated panel click handler ────────────────────────────────────────────
+function onPanelClick(e) {
+  // Make track button
+  if (e.target.closest("#makeTrackBtn")) {
+    makeTrack();
+    return;
+  }
+
+  // Track item actions
+  var trackItem = e.target.closest("[data-track]");
+  if (trackItem) {
+    var trackId = parseInt(trackItem.dataset.track, 10);
+    onTrackClick(trackId, e);
+    return;
+  }
+
+  // Shop item purchase
+  var shopItem = e.target.closest("[data-shop]");
+  if (shopItem) {
+    buyShopItem(shopItem.dataset.shop);
+    return;
+  }
+
+  // Upgrade purchase
+  var upgradeItem = e.target.closest("[data-upgrade]");
+  if (upgradeItem) {
+    buyUpgrade(upgradeItem.dataset.upgrade);
+    return;
+  }
+}
+
+// ── Shop ──────────────────────────────────────────────────────────────────────
+function buyShopItem(itemId) {
+  if (gs.ownedItems.indexOf(itemId) !== -1) return; // already owned
+
+  var item = SHOP_ITEMS.find(function(i) { return i.id === itemId; });
+  if (!item) return;
+  if (gs.money < item.price) return;
+
+  gs.money -= item.price;
+  gs.ownedItems.push(itemId);
+
+  // Apply immediate skill bonus
+  if (item.effect.skill) {
+    gs.skill += item.effect.skill;
+  }
+
+  recalcBonuses();
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// ── Upgrades ──────────────────────────────────────────────────────────────────
+function buyUpgrade(upgId) {
+  if (gs.ownedUpgrades.indexOf(upgId) !== -1) return; // already owned
+
+  var upg = UPGRADES.find(function(u) { return u.id === upgId; });
+  if (!upg) return;
+  if (gs.money < upg.price) return;
+
+  gs.money -= upg.price;
+  gs.ownedUpgrades.push(upgId);
+
+  recalcBonuses();
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// ── Track creation ────────────────────────────────────────────────────────────
+function makeTrack() {
+  var adjectives = TRACK_NAMES.adjectives;
+  var nouns      = TRACK_NAMES.nouns;
+  var genres     = TRACK_NAMES.genres;
+
+  var adj   = adjectives[Math.floor(Math.random() * adjectives.length)];
+  var noun  = nouns[Math.floor(Math.random() * nouns.length)];
+  var genre = genres[Math.floor(Math.random() * genres.length)];
+  var name  = adj + " " + noun;
+
+  var quality = Math.floor(gs.skill * 0.5) + Math.floor(Math.random() * 10);
+
+  var track = {
+    id: gs.nextTrackId++,
+    name: name,
+    genre: genre,
+    quality: quality,
+    released: false,
+  };
+
+  // Making a track gives +2 skill
+  gs.skill += 2;
+
+  gs.tracks.push(track);
+  renderStats();
+  renderCurrentTab();
+}
+
+// ── Track click dispatcher ────────────────────────────────────────────────────
+function onTrackClick(trackId, e) {
+  var track = gs.tracks.find(function(t) { return t.id === trackId; });
+  if (!track || track.released) return;
+
+  var target = e.target;
+
+  if (target.classList.contains("enhance-btn") || (target.textContent && target.textContent.indexOf("강화") !== -1)) {
+    enhanceTrack(track);
+    return;
+  }
+
+  if (target.classList.contains("release-btn") || (target.textContent && target.textContent.indexOf("발매") !== -1)) {
+    releaseTrack(track);
+    return;
+  }
+}
+
+// ── Enhance track ─────────────────────────────────────────────────────────────
+function enhanceTrack(track) {
+  if (gs.skill < CONFIG.ENHANCE_SKILL_COST) {
+    showToast("SP가 부족합니다! (" + CONFIG.ENHANCE_SKILL_COST + "SP 필요)");
+    return;
+  }
+
+  gs.skill -= CONFIG.ENHANCE_SKILL_COST;
+
+  if (Math.random() < CONFIG.ENHANCE_SUCCESS_RATE) {
+    track.quality += 15;
+    showToast("강화 성공! 퀄리티 +" + 15);
+  } else {
+    showToast("강화 실패... SP만 소모됐습니다");
+  }
+
+  renderStats();
+  renderCurrentTab();
+}
+
+// ── Release track ─────────────────────────────────────────────────────────────
+function releaseTrack(track) {
+  track.released = true;
+
+  var effectiveQ = track.quality + gs.trackQualityBonus;
+  var thresholds = CONFIG.RELEASE_QUALITY_THRESHOLDS;
+
+  // Find highest matching tier
+  var tier = thresholds[0];
+  for (var i = 0; i < thresholds.length; i++) {
+    if (effectiveQ >= thresholds[i].minSkill) {
+      tier = thresholds[i];
+    }
+  }
+
+  if (Math.random() < tier.successRate) {
+    // Success
+    var moneyGain = 10000 * tier.moneyMult * gs.allMultiplier;
+    gs.money += moneyGain;
+    gs.fame  += tier.fameGain;
+    showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + tier.fameGain + " [" + tier.label + "]");
+  } else {
+    // Fail
+    gs.fame = Math.max(0, gs.fame - tier.fameLoss);
+    showToast("😞 리스너 반응 나쁨... FAME -" + tier.fameLoss, true);
+  }
+
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// ── Toast notification ────────────────────────────────────────────────────────
+function showToast(msg, isError) {
+  var existing = document.querySelector(".game-toast");
+  if (existing) existing.parentNode.removeChild(existing);
+
+  var toast = document.createElement("div");
+  toast.className = "game-toast" + (isError ? " toast-error" : "");
+  toast.textContent = msg;
+
+  document.getElementById("game").appendChild(toast);
+
+  // Trigger animation
+  requestAnimationFrame(function() {
+    toast.classList.add("toast-visible");
+  });
+
+  setTimeout(function() {
+    toast.classList.remove("toast-visible");
+    setTimeout(function() {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 400);
+  }, 2500);
+}

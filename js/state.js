@@ -1,1 +1,111 @@
 "use strict";
+
+function createDefaultState() {
+  return {
+    money: 0,
+    fame: 0,
+    skill: 0,
+    vibe: 0,
+    fever: false,
+    ownedItems: [],
+    ownedUpgrades: [],
+    tracks: [],
+    nextTrackId: 1,
+    // Computed bonuses (recalculated via recalcBonuses)
+    clickMoney: CONFIG.BASE_CLICK_MONEY,
+    vibePerClick: CONFIG.VIBE_PER_CLICK,
+    feverDuration: CONFIG.FEVER_DURATION,
+    idleMoneyPerMin: CONFIG.BASE_IDLE_MONEY,
+    trackQualityBonus: 0,
+    allMultiplier: 1,
+    // Timestamps
+    lastSaveTime: Date.now(),
+  };
+}
+
+let gs = createDefaultState();
+
+function recalcBonuses() {
+  let clickBonus = 0;
+  let clickMult = 1;
+  let idleMult = 1;
+  let allMult = 1;
+  let vibeBonus = 0;
+  let feverBonus = 0;
+  let trackBonus = 0;
+
+  // Walk owned shop items
+  gs.ownedItems.forEach(function(itemId) {
+    var item = SHOP_ITEMS.find(function(i) { return i.id === itemId; });
+    if (!item) return;
+    var e = item.effect;
+    if (e.clickMult)  clickMult  *= e.clickMult;
+    if (e.idleMult)   idleMult   *= e.idleMult;
+    if (e.allMult)    allMult    *= e.allMult;
+    if (e.trackBonus) trackBonus += e.trackBonus;
+    // skill is applied immediately at purchase, not recalculated here
+  });
+
+  // Walk owned upgrades
+  gs.ownedUpgrades.forEach(function(upgId) {
+    var upg = UPGRADES.find(function(u) { return u.id === upgId; });
+    if (!upg) return;
+    var e = upg.effect;
+    if (e.clickBonus) clickBonus += e.clickBonus;
+    if (e.vibeBonus)  vibeBonus  += e.vibeBonus;
+    if (e.feverBonus) feverBonus += e.feverBonus;
+  });
+
+  gs.clickMoney       = (CONFIG.BASE_CLICK_MONEY + clickBonus) * clickMult * allMult;
+  gs.vibePerClick     = CONFIG.VIBE_PER_CLICK + vibeBonus;
+  gs.feverDuration    = CONFIG.FEVER_DURATION + feverBonus;
+  gs.idleMoneyPerMin  = CONFIG.BASE_IDLE_MONEY * idleMult * allMult;
+  gs.trackQualityBonus = trackBonus;
+  gs.allMultiplier    = allMult;
+}
+
+function saveGame() {
+  try {
+    gs.lastSaveTime = Date.now();
+    localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(gs));
+  } catch (e) {
+    console.warn("Save failed:", e);
+  }
+}
+
+function loadGame() {
+  try {
+    var raw = localStorage.getItem(CONFIG.SAVE_KEY);
+    if (!raw) return false;
+    var saved = JSON.parse(raw);
+    var defaults = createDefaultState();
+    // Merge: use saved values, fall back to defaults for any missing keys
+    Object.keys(defaults).forEach(function(key) {
+      if (saved[key] !== undefined) {
+        gs[key] = saved[key];
+      }
+    });
+    recalcBonuses();
+    return true;
+  } catch (e) {
+    console.warn("Load failed:", e);
+    return false;
+  }
+}
+
+function resetGame() {
+  try {
+    localStorage.removeItem(CONFIG.SAVE_KEY);
+  } catch (e) {
+    console.warn("Reset localStorage failed:", e);
+  }
+  gs = createDefaultState();
+}
+
+function calcOfflineEarnings() {
+  var now = Date.now();
+  var minutesAway = (now - gs.lastSaveTime) / 60000;
+  // Cap offline earnings at 24 hours
+  minutesAway = Math.min(minutesAway, 1440);
+  return gs.idleMoneyPerMin * minutesAway;
+}
