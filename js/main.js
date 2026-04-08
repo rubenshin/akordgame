@@ -1,7 +1,7 @@
 "use strict";
 
 var panelOpen = false;
-var currentTab = "stats";
+var currentTab = "tracks";
 var feverTimer = null;
 
 // ── Init ────────────────────────────────────────────────────────────────────
@@ -118,7 +118,7 @@ function switchTab(tabName, tabEl) {
   if (tabEl) tabEl.classList.add("active");
 
   // Hide all tab content
-  var tabIds = ["tab-stats", "tab-tracks", "tab-shop", "tab-upgrade"];
+  var tabIds = ["tab-studio", "tab-tracks", "tab-shop", "tab-upgrade"];
   tabIds.forEach(function(id) {
     document.getElementById(id).style.display = "none";
   });
@@ -139,7 +139,7 @@ function switchTab(tabName, tabEl) {
 
 function renderCurrentTab() {
   switch (currentTab) {
-    case "stats":   renderStatsTab();   break;
+    case "studio":  renderStudioTab();  break;
     case "tracks":  renderTracksTab();  break;
     case "shop":    renderShopTab();    break;
     case "upgrade": renderUpgradeTab(); break;
@@ -173,6 +173,20 @@ function onPanelClick(e) {
   var upgradeItem = e.target.closest("[data-upgrade]");
   if (upgradeItem) {
     buyUpgrade(upgradeItem.dataset.upgrade);
+    return;
+  }
+
+  // Studio upgrade purchase
+  var studioItem = e.target.closest("[data-studio]");
+  if (studioItem) {
+    buyStudioUpgrade(studioItem.dataset.studio);
+    return;
+  }
+
+  // System unlock
+  var unlockItem = e.target.closest("[data-unlock]");
+  if (unlockItem) {
+    unlockSystem(unlockItem.dataset.unlock);
     return;
   }
 }
@@ -213,6 +227,11 @@ function buyUpgrade(upgId) {
 
 // ── Track creation ────────────────────────────────────────────────────────────
 function makeTrack() {
+  if (gs.money < gs.trackCost) {
+    showToast("자금이 부족합니다! (" + formatMoney(gs.trackCost) + " 필요)");
+    return;
+  }
+
   var adjectives = TRACK_NAMES.adjectives;
   var nouns      = TRACK_NAMES.nouns;
   var genres     = TRACK_NAMES.genres;
@@ -222,7 +241,7 @@ function makeTrack() {
   var genre = genres[Math.floor(Math.random() * genres.length)];
   var name  = adj + " " + noun;
 
-  var quality = Math.floor(gs.skill * 0.5) + Math.floor(Math.random() * 10);
+  var quality = Math.floor(gs.skill * 0.5) + Math.floor(Math.random() * 10) + gs.baseQuality;
 
   var track = {
     id: gs.nextTrackId++,
@@ -232,11 +251,14 @@ function makeTrack() {
     released: false,
   };
 
+  // Deduct track cost
+  gs.money -= gs.trackCost;
+
   // Making a track gives +2 skill (+ bonus from equipment)
   gs.skill += 2 + gs.skillPerTrack;
 
   gs.tracks.push(track);
-  renderStats();
+  renderAll();
   renderCurrentTab();
 }
 
@@ -260,12 +282,12 @@ function onTrackClick(trackId, e) {
 
 // ── Enhance track ─────────────────────────────────────────────────────────────
 function enhanceTrack(track) {
-  if (gs.skill < CONFIG.ENHANCE_SKILL_COST) {
-    showToast("SP가 부족합니다! (" + CONFIG.ENHANCE_SKILL_COST + "SP 필요)");
+  if (gs.skill < gs.enhanceCost) {
+    showToast("SP가 부족합니다! (" + gs.enhanceCost + "SP 필요)");
     return;
   }
 
-  gs.skill -= CONFIG.ENHANCE_SKILL_COST;
+  gs.skill -= gs.enhanceCost;
 
   if (Math.random() < gs.enhanceSuccessRate) {
     track.quality += 15;
@@ -293,7 +315,7 @@ function releaseTrack(track) {
     }
   }
 
-  if (Math.random() < tier.successRate) {
+  if (Math.random() < Math.min(1, tier.successRate + gs.releaseBonus)) {
     // Success
     var moneyGain = 10000 * tier.moneyMult * gs.allMultiplier;
     gs.money += moneyGain;
@@ -306,6 +328,29 @@ function releaseTrack(track) {
   }
 
   renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// ── Studio upgrades ───────────────────────────────────────────────────────────
+function buyStudioUpgrade(itemId) {
+  if (gs.ownedStudio.indexOf(itemId) !== -1) return;
+  var item = STUDIO_UPGRADES.find(function(i) { return i.id === itemId; });
+  if (!item || gs.money < item.price) return;
+  gs.money -= item.price;
+  gs.ownedStudio.push(itemId);
+  recalcBonuses();
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// ── System unlocks ────────────────────────────────────────────────────────────
+function unlockSystem(sysId) {
+  if (gs.unlockedSystems.indexOf(sysId) !== -1) return;
+  var sys = SYSTEM_UNLOCKS.find(function(s) { return s.id === sysId; });
+  if (!sys || gs.fame < sys.condition.fame) return;
+  gs.unlockedSystems.push(sysId);
   renderCurrentTab();
   saveGame();
 }

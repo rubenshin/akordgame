@@ -661,7 +661,8 @@ body {
 
 /* ── Panel Open State ── */
 .bottom-panel.panel-open .panel-content {
-  height: 220px;
+  height: 280px;
+  overflow-y: auto;
 }
 
 /* ── Fever Badge Active ── */
@@ -736,6 +737,11 @@ body {
 .make-track-btn:active {
   background: rgba(167,139,202,0.28);
   border-color: rgba(167,139,202,0.5);
+}
+
+.make-track-btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
 }
 
 .tracks-empty {
@@ -873,6 +879,33 @@ body {
 .game-toast.toast-error {
   border-color: rgba(232,152,191,0.4);
   color: #e898bf;
+}
+
+/* Section label in panels */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a70b0;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+/* Locked system items */
+.action-item.locked {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Ready to unlock - subtle glow */
+.action-item.unlock-ready {
+  border-color: rgba(168, 232, 138, 0.3);
+  animation: unlockGlow 2s ease-in-out infinite;
+}
+
+@keyframes unlockGlow {
+  0%, 100% { border-color: rgba(168, 232, 138, 0.15); }
+  50% { border-color: rgba(168, 232, 138, 0.4); box-shadow: 0 0 12px rgba(168, 232, 138, 0.1); }
 }
 
 /* ── Touch optimization ── */

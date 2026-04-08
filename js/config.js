@@ -20,6 +20,7 @@ const CONFIG = {
   ],
   ENHANCE_SKILL_COST: 5,
   ENHANCE_SUCCESS_RATE: 0.6,
+  BASE_TRACK_COST: 5000,
 };
 
 const SHOP_ITEMS = [
@@ -27,13 +28,27 @@ const SHOP_ITEMS = [
   { id: "midi",          name: "미디 키보드",         icon: "🎹", desc: "트랙 퀄리티 +1등급",     price: 20000,      effect: { trackBonus: 1 } },
   { id: "daw",           name: "DAW 정품",            icon: "💻", desc: "자동 수익 x2",           price: 50000,      effect: { idleMult: 2 } },
   { id: "monitor",       name: "모니터 스피커",       icon: "🔊", desc: "강화 성공률 +15%",        price: 150000,     effect: { enhanceBonus: 0.15 } },
-  { id: "acoustic",      name: "방음 처리",           icon: "🏠", desc: "자동 수익 x3",           price: 500000,     effect: { idleMult: 3 } },
   { id: "mpc",           name: "MPC",                 icon: "🎛️", desc: "트랙 퀄리티 +2등급",     price: 1000000,    effect: { trackBonus: 2 } },
   { id: "macpro",        name: "Mac Pro",             icon: "🖥️", desc: "클릭 수익 x2",           price: 3000000,    effect: { clickMult: 2 } },
-  { id: "studio",        name: "스튜디오 임대",       icon: "🏢", desc: "자동 수익 x5",           price: 10000000,   effect: { idleMult: 5 } },
   { id: "ssl",           name: "SSL 콘솔",            icon: "🎚️", desc: "트랙 퀄리티 +3등급",     price: 50000000,   effect: { trackBonus: 3 } },
   { id: "label",         name: "레이블 설립",         icon: "🏛️", desc: "전체 수익 x3",           price: 200000000,  effect: { allMult: 3 } },
-  { id: "grammy_studio", name: "월드클래스 스튜디오", icon: "🌟", desc: "전체 수익 x5",           price: 1000000000, effect: { allMult: 5 } },
+];
+
+const BASE_TRACK_COST = 5000; // 트랙 제작 기본 비용
+
+const STUDIO_UPGRADES = [
+  { id: "soundproof",   name: "방음 처리",          icon: "🔇", desc: "트랙 제작 비용 -30%",              price: 500000,     effect: { trackCostMult: 0.7 } },
+  { id: "dual_monitor", name: "듀얼 모니터",         icon: "🖥️", desc: "동시 트랙 슬롯 +1",               price: 2000000,    effect: { trackSlots: 1 } },
+  { id: "pro_studio",   name: "스튜디오 임대",       icon: "🏢", desc: "트랙 기본 퀄리티 +20, 강화 -2SP",  price: 10000000,   effect: { baseQuality: 20, enhanceCostReduce: 2 } },
+  { id: "mastering",    name: "마스터링룸",           icon: "🎛️", desc: "발매 성공률 +15%",                price: 50000000,   effect: { releaseBonus: 0.15 } },
+  { id: "worldclass",   name: "월드클래스 스튜디오", icon: "🌟", desc: "전체 효과 x2",                   price: 1000000000, effect: { allMult: 2 } },
+];
+
+const SYSTEM_UNLOCKS = [
+  { id: "album",  name: "앨범 제작",   icon: "💿", desc: "트랙을 묶어 앨범 발매",     condition: { fame: 30 } },
+  { id: "relic",  name: "유물 시스템", icon: "🏺", desc: "귀한 유물로 강력한 보너스",  condition: { fame: 100 } },
+  { id: "pet",    name: "펫 시스템",   icon: "🐱", desc: "동반자와 함께 성장",         condition: { fame: 200 } },
+  { id: "collab", name: "콜라보",      icon: "🎪", desc: "다른 아티스트와 협업",       condition: { fame: 500 } },
 ];
 
 const UPGRADES = [

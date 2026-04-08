@@ -101,67 +101,45 @@ function getTrackQualityLabel(quality) {
 }
 
 // ── Tab renders ─────────────────────────────────────────────────────────────
-function renderStatsTab() {
-  var el = document.getElementById("tab-stats");
+function renderStudioTab() {
+  var el = document.getElementById("tab-studio");
+  var html = '<div class="panel-title">Studio</div>';
 
-  var clickMoneyFmt = formatMoney(gs.clickMoney);
-  var idleFmt       = formatMoney(gs.idleMoneyPerMin);
-  var totalTracks   = gs.tracks.length;
-  var releasedTracks = gs.tracks.filter(function(t) { return t.released; }).length;
+  // Space upgrades section
+  html += '<div class="section-label">🏠 공간 업그레이드</div>';
+  for (var i = 0; i < STUDIO_UPGRADES.length; i++) {
+    var item = STUDIO_UPGRADES[i];
+    var owned = gs.ownedStudio.indexOf(item.id) !== -1;
+    var canAfford = gs.money >= item.price;
+    var cls = owned ? "action-item disabled" : "action-item";
+    var costCls = canAfford && !owned ? "action-cost affordable" : "action-cost";
+    html += '<div class="' + cls + '" data-studio="' + item.id + '">';
+    html += '<div class="action-icon">' + item.icon + '</div>';
+    html += '<div class="action-info"><div class="action-name">' + item.name + '</div>';
+    html += '<div class="action-desc">' + item.desc + '</div></div>';
+    html += '<div class="' + costCls + '">' + (owned ? "완료" : formatMoney(item.price)) + '</div></div>';
+  }
 
-  el.innerHTML = [
-    '<div class="stats-grid">',
+  // System unlocks section
+  html += '<div class="section-label" style="margin-top:14px;">🔓 시스템 해금</div>';
+  for (var j = 0; j < SYSTEM_UNLOCKS.length; j++) {
+    var sys = SYSTEM_UNLOCKS[j];
+    var unlocked = gs.unlockedSystems.indexOf(sys.id) !== -1;
+    var canUnlock = gs.fame >= sys.condition.fame;
+    var sysClass = unlocked ? "action-item" : (canUnlock ? "action-item unlock-ready" : "action-item locked");
+    html += '<div class="' + sysClass + '" data-unlock="' + sys.id + '">';
+    html += '<div class="action-icon">' + (unlocked ? sys.icon : "🔒") + '</div>';
+    html += '<div class="action-info"><div class="action-name">' + sys.name + '</div>';
+    html += '<div class="action-desc">' + sys.desc + '</div></div>';
+    if (unlocked) {
+      html += '<div class="action-cost" style="color:#a8e88a;">해금됨</div>';
+    } else {
+      html += '<div class="action-cost">Fame ' + sys.condition.fame + ' 필요</div>';
+    }
+    html += '</div>';
+  }
 
-    '<div class="stat-card">',
-    '  <div class="stat-card-icon">💰</div>',
-    '  <div class="stat-card-label">보유 자금</div>',
-    '  <div class="stat-card-value">' + formatMoney(gs.money) + '</div>',
-    '</div>',
-
-    '<div class="stat-card">',
-    '  <div class="stat-card-icon">🖱️</div>',
-    '  <div class="stat-card-label">클릭 수익</div>',
-    '  <div class="stat-card-value">' + clickMoneyFmt + '</div>',
-    '</div>',
-
-    '<div class="stat-card">',
-    '  <div class="stat-card-icon">⭐</div>',
-    '  <div class="stat-card-label">FAME</div>',
-    '  <div class="stat-card-value">' + Math.floor(gs.fame) + '</div>',
-    '</div>',
-
-    '<div class="stat-card">',
-    '  <div class="stat-card-icon">🎯</div>',
-    '  <div class="stat-card-label">SKILL</div>',
-    '  <div class="stat-card-value">' + Math.floor(gs.skill) + ' SP</div>',
-    '</div>',
-
-    '<div class="stat-card">',
-    '  <div class="stat-card-icon">✨</div>',
-    '  <div class="stat-card-label">VIBE</div>',
-    '  <div class="stat-card-value">' + Math.floor(gs.vibe) + ' / ' + CONFIG.VIBE_MAX + '</div>',
-    '</div>',
-
-    '<div class="stat-card">',
-    '  <div class="stat-card-icon">🔄</div>',
-    '  <div class="stat-card-label">자동 수익</div>',
-    '  <div class="stat-card-value">' + idleFmt + '/min</div>',
-    '</div>',
-
-    '<div class="stat-card">',
-    '  <div class="stat-card-icon">💿</div>',
-    '  <div class="stat-card-label">트랙 제작</div>',
-    '  <div class="stat-card-value">' + totalTracks + '곡</div>',
-    '</div>',
-
-    '<div class="stat-card">',
-    '  <div class="stat-card-icon">📻</div>',
-    '  <div class="stat-card-label">발매 완료</div>',
-    '  <div class="stat-card-value">' + releasedTracks + '곡</div>',
-    '</div>',
-
-    '</div>',
-  ].join("");
+  el.innerHTML = html;
 }
 
 function renderShopTab() {
@@ -224,8 +202,9 @@ function renderTracksTab() {
   var el = document.getElementById("tab-tracks");
   var html = '';
 
+  var canAffordTrack = gs.money >= gs.trackCost;
   html += '<div class="tracks-header">';
-  html += '  <button class="make-track-btn" id="makeTrackBtn">🎵 새 트랙 제작</button>';
+  html += '  <button class="make-track-btn' + (canAffordTrack ? '' : ' disabled') + '" id="makeTrackBtn">🎵 새 트랙 제작 <span style="font-size:11px;opacity:0.7;">(' + formatMoney(gs.trackCost) + ')</span></button>';
   html += '</div>';
 
   if (gs.tracks.length === 0) {
@@ -247,7 +226,7 @@ function renderTracksTab() {
       if (released) {
         html += '    <span class="track-released-badge">발매됨</span>';
       } else {
-        html += '    <span class="track-action-btn enhance-btn">강화(' + CONFIG.ENHANCE_SKILL_COST + 'SP)</span>';
+        html += '    <span class="track-action-btn enhance-btn">강화(' + gs.enhanceCost + 'SP)</span>';
         html += '    <span class="track-action-btn release-btn">발매 →</span>';
       }
       html += '  </div>';

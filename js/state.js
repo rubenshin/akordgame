@@ -9,6 +9,8 @@ function createDefaultState() {
     fever: false,
     ownedItems: [],
     ownedUpgrades: [],
+    ownedStudio: [],
+    unlockedSystems: [],
     tracks: [],
     nextTrackId: 1,
     // Computed bonuses (recalculated via recalcBonuses)
@@ -20,6 +22,11 @@ function createDefaultState() {
     skillPerTrack: 0,
     enhanceSuccessRate: CONFIG.ENHANCE_SUCCESS_RATE,
     allMultiplier: 1,
+    trackCost: CONFIG.BASE_TRACK_COST,
+    baseQuality: 0,
+    enhanceCost: CONFIG.ENHANCE_SKILL_COST,
+    releaseBonus: 0,
+    trackSlots: 3,
     // Timestamps
     lastSaveTime: Date.now(),
   };
@@ -61,6 +68,24 @@ function recalcBonuses() {
     if (e.feverBonus) feverBonus += e.feverBonus;
   });
 
+  // Walk owned studio upgrades
+  var trackCostMult = 1;
+  var trackSlotsBonus = 0;
+  var baseQuality = 0;
+  var enhanceCostReduce = 0;
+  var releaseBonus = 0;
+  gs.ownedStudio.forEach(function(itemId) {
+    var item = STUDIO_UPGRADES.find(function(i) { return i.id === itemId; });
+    if (!item) return;
+    var e = item.effect;
+    if (e.trackCostMult)      trackCostMult      *= e.trackCostMult;
+    if (e.trackSlots)         trackSlotsBonus    += e.trackSlots;
+    if (e.baseQuality)        baseQuality        += e.baseQuality;
+    if (e.enhanceCostReduce)  enhanceCostReduce  += e.enhanceCostReduce;
+    if (e.releaseBonus)       releaseBonus       += e.releaseBonus;
+    if (e.allMult)            allMult            *= e.allMult;
+  });
+
   gs.clickMoney        = (CONFIG.BASE_CLICK_MONEY + clickBonus) * clickMult * allMult;
   gs.vibePerClick      = CONFIG.VIBE_PER_CLICK + vibeBonus;
   gs.feverDuration     = CONFIG.FEVER_DURATION + feverBonus;
@@ -69,6 +94,11 @@ function recalcBonuses() {
   gs.skillPerTrack     = skillPerTrack;
   gs.enhanceSuccessRate = CONFIG.ENHANCE_SUCCESS_RATE + enhanceBonus;
   gs.allMultiplier     = allMult;
+  gs.trackCost         = CONFIG.BASE_TRACK_COST * trackCostMult;
+  gs.baseQuality       = baseQuality;
+  gs.enhanceCost       = Math.max(1, CONFIG.ENHANCE_SKILL_COST - enhanceCostReduce);
+  gs.releaseBonus      = releaseBonus;
+  gs.trackSlots        = 3 + trackSlotsBonus;
 }
 
 function saveGame() {
