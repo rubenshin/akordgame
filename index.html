@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>왕국 경영 게임</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #game {
+    max-width: 520px;
+    width: 100%;
+    padding: 24px;
+  }
+  h1 {
+    text-align: center;
+    color: #f0c040;
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+  }
+  .turn-badge {
+    text-align: center;
+    font-size: 1.1rem;
+    color: #f0c040;
+    margin-bottom: 16px;
+    font-weight: bold;
+  }
+  .resources {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .res-card {
+    flex: 1;
+    background: #16213e;
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    border: 1px solid #0f3460;
+  }
+  .res-card .icon { font-size: 1.6rem; }
+  .res-card .label { font-size: 0.75rem; color: #888; margin: 4px 0; }
+  .res-card .value { font-size: 1.4rem; font-weight: bold; }
+  .res-gold .value { color: #f0c040; }
+  .res-soldiers .value { color: #e94560; }
+  .res-food .value { color: #6bcb77; }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .action-btn {
+    background: #16213e;
+    border: 2px solid #0f3460;
+    border-radius: 12px;
+    padding: 14px 10px;
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .action-btn:hover {
+    border-color: #f0c040;
+    background: #1a2744;
+    transform: translateY(-2px);
+  }
+  .action-btn:active { transform: translateY(0); }
+  .action-btn .act-icon { font-size: 1.4rem; }
+  .action-btn .act-name { font-weight: bold; margin: 4px 0; font-size: 0.95rem; }
+  .action-btn .act-desc { font-size: 0.72rem; color: #888; }
+  .action-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    border-color: #0f3460;
+  }
+
+  #log {
+    background: #0f0f23;
+    border-radius: 12px;
+    padding: 14px;
+    max-height: 220px;
+    overflow-y: auto;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    border: 1px solid #1a1a3e;
+  }
+  #log p { margin-bottom: 4px; }
+  .log-action { color: #64b5f6; }
+  .log-consume { color: #aaa; }
+  .log-event { color: #ffab40; }
+  .log-bad { color: #e94560; }
+  .log-good { color: #6bcb77; }
+
+  .gameover-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
+  .gameover-box {
+    background: #16213e;
+    border-radius: 16px;
+    padding: 36px 40px;
+    text-align: center;
+    border: 2px solid #e94560;
+  }
+  .gameover-box h2 { color: #e94560; font-size: 1.6rem; margin-bottom: 8px; }
+  .gameover-box p { margin-bottom: 16px; color: #ccc; }
+  .gameover-box .score { font-size: 2rem; color: #f0c040; font-weight: bold; }
+  .restart-btn {
+    margin-top: 20px;
+    background: #f0c040;
+    color: #1a1a2e;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 32px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .restart-btn:hover { background: #ffd060; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div id="game">
+  <h1>왕국 경영</h1>
+  <p class="subtitle">자원을 관리하여 왕국을 번영시키세요</p>
+
+  <div class="turn-badge" id="turnBadge">턴 1</div>
+
+  <div class="resources">
+    <div class="res-card res-gold">
+      <div class="icon">💰</div>
+      <div class="label">금</div>
+      <div class="value" id="gold">100</div>
+    </div>
+    <div class="res-card res-soldiers">
+      <div class="icon">⚔️</div>
+      <div class="label">병사</div>
+      <div class="value" id="soldiers">10</div>
+    </div>
+    <div class="res-card res-food">
+      <div class="icon">🌾</div>
+      <div class="label">식량</div>
+      <div class="value" id="food">50</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn" onclick="doAction('tax')">
+      <div class="act-icon">🏛️</div>
+      <div class="act-name">세금 징수</div>
+      <div class="act-desc">금 +20~40</div>
+    </button>
+    <button class="action-btn" id="btnTrain" onclick="doAction('train')">
+      <div class="act-icon">🛡️</div>
+      <div class="act-name">군대 훈련</div>
+      <div class="act-desc">금 -10, 병사 +3~6</div>
+    </button>
+    <button class="action-btn" onclick="doAction('farm')">
+      <div class="act-icon">🌿</div>
+      <div class="act-name">식량 생산</div>
+      <div class="act-desc">식량 +15~30</div>
+    </button>
+    <button class="action-btn" id="btnDiplo" onclick="doAction('diplo')">
+      <div class="act-icon">📜</div>
+      <div class="act-name">외교</div>
+      <div class="act-desc">금 -5, 랜덤 보상</div>
+    </button>
+  </div>
+
+  <div id="log"></div>
+</div>
+
+<div class="gameover-overlay hidden" id="gameover">
+  <div class="gameover-box">
+    <h2>왕국 멸망</h2>
+    <p>식량이 바닥나 왕국이 무너졌습니다</p>
+    <div class="score" id="finalScore"></div>
+    <br>
+    <button class="restart-btn" onclick="restart()">다시 시작</button>
+  </div>
+</div>
+
+<script>
+let gold, soldiers, food, turn, gameOver;
+
+const events = [
+  { text: "가뭄이 발생했습니다! 식량 -20", gold: 0, soldiers: 0, food: -20, bad: true },
+  { text: "풍년입니다! 식량 +30", gold: 0, soldiers: 0, food: 30 },
+  { text: "도적떼가 나타났습니다! 금 -15", gold: -15, soldiers: 0, food: 0, bad: true },
+  { text: "상인이 방문했습니다! 금 +20", gold: 20, soldiers: 0, food: 0 },
+  { text: "전염병 발생! 병사 -3", gold: 0, soldiers: -3, food: 0, bad: true },
+  { text: "용병이 합류했습니다! 병사 +5", gold: 0, soldiers: 5, food: 0 },
+  { text: "적국의 침략! 병사 -5, 식량 -10", gold: 0, soldiers: -5, food: -10, bad: true },
+  { text: "평화로운 시기입니다", gold: 0, soldiers: 0, food: 0 },
+  { text: "금광이 발견되었습니다! 금 +30", gold: 30, soldiers: 0, food: 0 },
+  { text: "메뚜기떼 습격! 식량 -15", gold: 0, soldiers: 0, food: -15, bad: true },
+];
+
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function init() {
+  gold = 100; soldiers = 10; food = 50; turn = 1; gameOver = false;
+  document.getElementById("log").innerHTML = "";
+  document.getElementById("gameover").classList.add("hidden");
+  updateUI();
+  log("왕국 경영을 시작합니다!", "log-action");
+}
+
+function updateUI() {
+  document.getElementById("gold").textContent = gold;
+  document.getElementById("soldiers").textContent = soldiers;
+  document.getElementById("food").textContent = food;
+  document.getElementById("turnBadge").textContent = `턴 ${turn}`;
+  document.getElementById("btnTrain").disabled = gold < 10;
+  document.getElementById("btnDiplo").disabled = gold < 5;
+}
+
+function log(msg, cls = "") {
+  const el = document.getElementById("log");
+  el.innerHTML = `<p class="${cls}">${msg}</p>` + el.innerHTML;
+}
+
+function doAction(type) {
+  if (gameOver) return;
+
+  if (type === "tax") {
+    const g = rand(20, 40);
+    gold += g;
+    log(`세금을 징수하여 금 +${g}`, "log-action");
+  } else if (type === "train") {
+    if (gold < 10) return;
+    gold -= 10;
+    const s = rand(3, 6);
+    soldiers += s;
+    log(`군대를 훈련하여 병사 +${s} (금 -10)`, "log-action");
+  } else if (type === "farm") {
+    const f = rand(15, 30);
+    food += f;
+    log(`식량을 생산하여 식량 +${f}`, "log-action");
+  } else if (type === "diplo") {
+    if (gold < 5) return;
+    gold -= 5;
+    const types = ["gold", "soldiers", "food"];
+    const r = types[rand(0, 2)];
+    const amt = rand(10, 25);
+    if (r === "gold") { gold += amt; log(`외교 성공! 금 +${amt} (금 -5)`, "log-action"); }
+    else if (r === "soldiers") { soldiers += amt; log(`외교 성공! 병사 +${amt} (금 -5)`, "log-action"); }
+    else { food += amt; log(`외교 성공! 식량 +${amt} (금 -5)`, "log-action"); }
+  }
+
+  // 식량 소비
+  food -= soldiers;
+  log(`병사 ${soldiers}명이 식량 ${soldiers} 소비`, "log-consume");
+
+  // 랜덤 이벤트
+  if (Math.random() < 0.6) {
+    const ev = events[rand(0, events.length - 1)];
+    gold += ev.gold;
+    soldiers += ev.soldiers;
+    food += ev.food;
+    log(`[이벤트] ${ev.text}`, ev.bad ? "log-bad" : "log-good");
+  }
+
+  if (gold < 0) gold = 0;
+  if (soldiers < 0) soldiers = 0;
+
+  if (food <= 0) {
+    food = 0;
+    gameOver = true;
+    updateUI();
+    document.getElementById("finalScore").textContent = `${turn}턴 생존`;
+    document.getElementById("gameover").classList.remove("hidden");
+    return;
+  }
+
+  turn++;
+  updateUI();
+}
+
+function restart() { init(); }
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKORD - UI v6</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif;background:#020204;color:#e0dce8;min-height:100vh;display:flex;justify-content:center;align-items:center; }
+
+  .phone-frame {
+    width:390px;height:780px;
+    background:linear-gradient(160deg,#0e0a1a 0%,#161028 40%,#1f1638 70%,#2a1d48 100%);
+    border-radius:32px;border:1px solid rgba(140,100,200,0.12);
+    overflow:hidden;position:relative;display:flex;flex-direction:column;
+    box-shadow:0 0 80px rgba(120,70,180,0.1);
+  }
+  .ambient-1{position:absolute;top:40px;right:-10px;width:200px;height:200px;border-radius:50%;background:rgba(140,90,200,0.07);filter:blur(60px);pointer-events:none;}
+  .ambient-2{position:absolute;bottom:220px;left:-30px;width:150px;height:150px;border-radius:50%;background:rgba(100,60,170,0.05);filter:blur(50px);pointer-events:none;}
+
+  .header{padding:16px 20px 0;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;}
+  .header-left{display:flex;flex-direction:column;gap:2px;}
+  .producer-name{font-size:1.05rem;font-weight:700;color:#efe8f8;letter-spacing:1px;}
+  .producer-title{font-size:0.5rem;color:#7a6499;letter-spacing:3px;}
+  .stage-badge{font-size:0.52rem;color:#8a70b0;letter-spacing:2px;background:rgba(140,100,200,0.1);padding:3px 8px;border-radius:20px;border:1px solid rgba(140,100,200,0.15);margin-top:4px;display:inline-block;}
+
+  /* === Money display === */
+  .money-display{padding:12px 20px 0;position:relative;z-index:2;display:flex;align-items:center;gap:8px;}
+  .money-icon{font-size:1.4rem;}
+  .money-amount{font-size:1.6rem;font-weight:700;color:#e8dff4;letter-spacing:-0.5px;}
+  .money-per{font-size:0.5rem;color:#6a5a8a;margin-left:4px;letter-spacing:0.5px;}
+
+  /* === Sub stats row === */
+  .sub-stats{display:flex;gap:12px;padding:8px 20px 0;position:relative;z-index:2;align-items:center;}
+  .sub-stat{display:flex;align-items:center;gap:4px;}
+  .sub-stat .ss-icon{font-size:0.7rem;}
+  .sub-stat .ss-label{font-size:0.48rem;color:#6a5a8a;letter-spacing:1.5px;}
+  .sub-stat .ss-val{font-size:0.75rem;font-weight:700;}
+  .sub-stat.fame .ss-val{color:#e898bf;}
+  .sub-stat.skill .ss-val{color:#8ac4e8;}
+
+  /* === Vibe fever gauge === */
+  .vibe-gauge{padding:8px 20px 0;position:relative;z-index:2;}
+  .vibe-row{display:flex;align-items:center;gap:8px;}
+  .vibe-label{font-size:0.5rem;color:#6a5a8a;letter-spacing:1.5px;flex-shrink:0;}
+  .vibe-track{flex:1;height:8px;background:rgba(30,20,50,0.8);border-radius:4px;overflow:hidden;border:1px solid rgba(140,100,200,0.08);position:relative;}
+  .vibe-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#a8e88a,#78d858);transition:width 0.3s;width:0%;}
+  .vibe-track.fever .vibe-fill{background:linear-gradient(90deg,#e8d84a,#f0a030);animation:feverPulse 0.5s ease-in-out infinite;}
+  .vibe-val{font-size:0.55rem;font-weight:600;color:#a8e88a;flex-shrink:0;width:50px;text-align:right;}
+  .vibe-track.fever~.vibe-val{color:#f0a030;}
+  .fever-badge{font-size:0.5rem;font-weight:700;color:#f0a030;letter-spacing:2px;display:none;margin-left:4px;}
+  .fever-badge.active{display:inline;animation:feverPulse 0.5s ease-in-out infinite;}
+  @keyframes feverPulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+
+  .idle-banner{margin:6px 20px 0;background:rgba(140,100,200,0.06);border:1px solid rgba(140,100,200,0.08);border-radius:8px;padding:5px 12px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;}
+  .idle-label{font-size:0.5rem;color:#7a6499;letter-spacing:1px;}
+  .idle-value{font-size:0.58rem;color:#a78bca;font-weight:600;}
+
+  .scene-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:2;transition:all 0.5s cubic-bezier(0.4,0,0.2,1);}
+  .scene-area.shrunk{transform:scale(0.38) translateY(-140px);opacity:0.6;}
+  .scene-container{position:relative;width:340px;height:220px;}
+  .scene-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:200px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(160,120,220,0.1) 0%,transparent 70%);animation:pulse 3s ease-in-out infinite;}
+
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:0.6;}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1;}}
+  @keyframes headBop{0%,100%{transform:translateY(0) rotate(0deg);}30%{transform:translateY(-1px) rotate(-1deg);}60%{transform:translateY(1px) rotate(1deg);}}
+  @keyframes float1{0%,100%{transform:translateY(0);opacity:0.5;}50%{transform:translateY(-8px);opacity:0.9;}}
+  @keyframes float2{0%,100%{transform:translateY(0);opacity:0.35;}50%{transform:translateY(-6px);opacity:0.7;}}
+  @keyframes float3{0%,100%{transform:translateY(0);opacity:0.3;}50%{transform:translateY(-10px);opacity:0.6;}}
+  @keyframes fadeInOut{0%,100%{opacity:0.4;}50%{opacity:0.8;}}
+  @keyframes tapPulse{0%{transform:scale(1);opacity:0.6;}50%{transform:scale(1.8);opacity:0;}100%{transform:scale(1);opacity:0;}}
+
+  .char-info{text-align:center;margin-top:4px;}
+  .idle-hint{font-size:0.58rem;color:#5a4a77;letter-spacing:1px;animation:fadeInOut 2s ease-in-out infinite;}
+  .scene-container{cursor:pointer;}
+  .scene-container:active g{transform:scale(0.97);transition:transform 0.1s;}
+
+  /* Click reward popup */
+  .click-reward{
+    position:absolute;font-size:0.9rem;font-weight:700;color:#a78bca;
+    pointer-events:none;animation:clickFloat 1s ease-out forwards;z-index:20;
+  }
+  @keyframes clickFloat{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-40px);}}
+
+  /* BOTTOM */
+  .bottom-panel{position:absolute;bottom:0;left:0;right:0;z-index:10;}
+  .panel-handle{display:flex;justify-content:center;padding:8px;cursor:pointer;}
+  .handle-bar{width:36px;height:4px;background:rgba(160,120,220,0.3);border-radius:2px;}
+
+  /* Click action bar removed - character click instead */
+
+  .nav-tabs{display:flex;gap:8px;padding:0 16px 10px;}
+  .nav-tab{flex:1;background:rgba(22,16,40,0.85);border:1px solid rgba(140,100,200,0.15);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(10px);}
+  .nav-tab:hover{border-color:rgba(160,120,220,0.35);background:rgba(35,25,55,0.9);transform:translateY(-2px);}
+  .nav-tab.active{border-color:rgba(160,120,220,0.4);background:rgba(40,28,65,0.95);box-shadow:0 0 12px rgba(140,100,200,0.1);}
+  .nav-tab .tab-icon{font-size:1.1rem;}
+  .nav-tab .tab-name{font-size:0.55rem;font-weight:600;color:#6a5a8a;letter-spacing:1.5px;margin-top:3px;}
+  .nav-tab.active .tab-name{color:#a78bca;}
+
+  .panel-content{background:rgba(12,8,22,0.96);backdrop-filter:blur(20px);border-top:1px solid rgba(140,100,200,0.15);max-height:0;overflow-y:auto;transition:max-height 0.5s cubic-bezier(0.4,0,0.2,1);}
+  .panel-content.open{max-height:380px;}
+  .panel-inner{padding:10px 18px 24px;}
+  .panel-title{font-size:0.6rem;color:#8a70b0;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;}
+
+  .action-item{background:rgba(25,18,42,0.6);border:1px solid rgba(140,100,200,0.1);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;transition:all 0.2s;}
+  .action-item:hover{border-color:rgba(160,120,220,0.25);transform:translateX(4px);}
+  .action-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;}
+  .action-icon.beat{background:rgba(160,120,220,0.15);}
+  .action-icon.release{background:rgba(232,152,191,0.12);}
+  .action-icon.practice{background:rgba(138,196,232,0.12);}
+  .action-icon.collab{background:rgba(232,210,152,0.12);}
+  .action-info{flex:1;}
+  .action-name{font-size:0.85rem;font-weight:600;color:#ddd4e8;}
+  .action-desc{font-size:0.6rem;color:#7a6499;margin-top:2px;}
+  .action-cost{font-size:0.65rem;color:#8a7aaa;font-weight:500;}
+
+  .stats-detail{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .stat-card{background:rgba(25,18,42,0.6);border:1px solid rgba(140,100,200,0.1);border-radius:14px;padding:14px;}
+  .stat-card::before{content:'';display:block;height:2px;border-radius:1px;margin-bottom:10px;}
+  .stat-card.money::before{background:linear-gradient(90deg,#a78bca,transparent);}
+  .stat-card.fame::before{background:linear-gradient(90deg,#e898bf,transparent);}
+  .stat-card.skill::before{background:linear-gradient(90deg,#8ac4e8,transparent);}
+  .stat-card.vibe::before{background:linear-gradient(90deg,#a8e88a,transparent);}
+  .stat-card .s-label{font-size:0.6rem;color:#7a6499;letter-spacing:2px;}
+  .stat-card .s-value{font-size:1.3rem;font-weight:700;margin-top:4px;}
+  .stat-card.money .s-value{color:#c4b0e0;}
+  .stat-card.fame .s-value{color:#e898bf;}
+  .stat-card.skill .s-value{color:#8ac4e8;}
+  .stat-card.vibe .s-value{color:#a8e88a;}
+  .stat-card .s-sub{font-size:0.55rem;color:#5a4a77;margin-top:4px;}
+  .upgrade-btn{margin-top:8px;font-size:0.6rem;color:#a78bca;background:rgba(140,100,200,0.12);border:1px solid rgba(140,100,200,0.2);border-radius:8px;padding:5px 10px;cursor:pointer;display:inline-block;}
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="ambient-1"></div>
+  <div class="ambient-2"></div>
+
+  <div class="header">
+    <div class="header-left">
+      <div class="producer-name">YOONHA</div>
+      <div class="producer-title">BEDROOM PRODUCER</div>
+      <div class="stage-badge">STAGE 1 · 방구석</div>
+    </div>
+    <div style="font-size:0.8rem;font-weight:600;letter-spacing:3px;color:#a78bca;">AKORD</div>
+  </div>
+
+  <div class="money-display">
+    <div class="money-icon">💰</div>
+    <div class="money-amount" id="moneyVal">1만 2,400원</div>
+    <div class="money-per">+120원/tap</div>
+  </div>
+
+  <div class="sub-stats">
+    <div class="sub-stat fame"><span class="ss-icon">⭐</span><span class="ss-label">FAME</span><span class="ss-val">23</span></div>
+    <div class="sub-stat skill"><span class="ss-icon">🎯</span><span class="ss-label">SKILL</span><span class="ss-val" id="skillVal">8</span></div>
+  </div>
+
+  <div class="vibe-gauge">
+    <div class="vibe-row">
+      <div class="vibe-label">✨ VIBE</div>
+      <div class="vibe-track" id="vibeTrack"><div class="vibe-fill" id="vibeFill"></div></div>
+      <div class="vibe-val" id="vibeVal">0/500</div>
+      <div class="fever-badge" id="feverBadge">FEVER!</div>
+    </div>
+  </div>
+
+  <div class="idle-banner">
+    <div class="idle-label">🔄 자동 수익</div>
+    <div class="idle-value">+₩80/min · +2 Vibe/min</div>
+  </div>
+
+  <div class="scene-area" id="charArea">
+    <div class="scene-container" id="sceneContainer" onclick="doClick(this)">
+      <div class="scene-glow"></div>
+      <svg width="340" height="210" viewBox="0 0 340 210">
+
+        <!-- Floor -->
+        <line x1="20" y1="192" x2="320" y2="192" stroke="rgba(160,120,220,0.08)" stroke-width="1"/>
+
+        <!-- === LEFT: MIDI Keyboard on stand === -->
+        <line x1="42" y1="157" x2="35" y2="190" stroke="#8a70b0" stroke-width="2.5" stroke-linecap="round" opacity="0.35"/>
+        <line x1="98" y1="157" x2="105" y2="190" stroke="#8a70b0" stroke-width="2.5" stroke-linecap="round" opacity="0.35"/>
+        <rect x="30" y="144" width="80" height="14" rx="3" fill="rgba(140,100,200,0.1)" stroke="#a78bca" stroke-width="1.2" opacity="0.55"/>
+        <!-- Keys -->
+        <rect x="35" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="41" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="47" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="53" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="59" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="65" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="71" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="77" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="83" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="89" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <rect x="95" y="147" width="4" height="8" rx="0.5" fill="rgba(200,180,240,0.3)"/>
+        <!-- Black keys -->
+        <rect x="38" y="147" width="3" height="5" rx="0.5" fill="rgba(100,70,160,0.4)"/>
+        <rect x="44" y="147" width="3" height="5" rx="0.5" fill="rgba(100,70,160,0.4)"/>
+        <rect x="56" y="147" width="3" height="5" rx="0.5" fill="rgba(100,70,160,0.4)"/>
+        <rect x="62" y="147" width="3" height="5" rx="0.5" fill="rgba(100,70,160,0.4)"/>
+        <rect x="68" y="147" width="3" height="5" rx="0.5" fill="rgba(100,70,160,0.4)"/>
+
+        <!-- === RIGHT: Desk + Monitor + Beat pad === -->
+        <rect x="200" y="152" width="115" height="5" rx="2" fill="#a78bca" opacity="0.35"/>
+        <line x1="205" y1="157" x2="202" y2="190" stroke="#a78bca" stroke-width="2.5" stroke-linecap="round" opacity="0.25"/>
+        <line x1="310" y1="157" x2="313" y2="190" stroke="#a78bca" stroke-width="2.5" stroke-linecap="round" opacity="0.25"/>
+
+        <!-- Monitor -->
+        <rect x="235" y="108" width="55" height="38" rx="3" fill="rgba(140,100,200,0.08)" stroke="#a78bca" stroke-width="1.2" opacity="0.55"/>
+        <rect x="258" y="146" width="8" height="7" rx="1" fill="#a78bca" opacity="0.25"/>
+        <!-- Waveform -->
+        <polyline points="242,127 247,121 252,131 257,117 262,129 267,123 272,130 277,119 282,126" fill="none" stroke="#a78bca" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+
+        <!-- Beat pad / MPC -->
+        <rect x="205" y="135" width="34" height="17" rx="3" fill="rgba(232,152,191,0.08)" stroke="#e898bf" stroke-width="1" opacity="0.45"/>
+        <rect x="208" y="138" width="5.5" height="4.5" rx="1" fill="#e898bf" opacity="0.3"/>
+        <rect x="215.5" y="138" width="5.5" height="4.5" rx="1" fill="#e898bf" opacity="0.22"/>
+        <rect x="223" y="138" width="5.5" height="4.5" rx="1" fill="#e898bf" opacity="0.35"/>
+        <rect x="230.5" y="138" width="5.5" height="4.5" rx="1" fill="#e898bf" opacity="0.18"/>
+        <rect x="208" y="144.5" width="5.5" height="4.5" rx="1" fill="#e898bf" opacity="0.2"/>
+        <rect x="215.5" y="144.5" width="5.5" height="4.5" rx="1" fill="#e898bf" opacity="0.32"/>
+        <rect x="223" y="144.5" width="5.5" height="4.5" rx="1" fill="#e898bf" opacity="0.25"/>
+        <rect x="230.5" y="144.5" width="5.5" height="4.5" rx="1" fill="#e898bf" opacity="0.38"/>
+
+        <!-- Speakers on desk -->
+        <rect x="298" y="126" width="14" height="26" rx="3" fill="rgba(140,100,200,0.1)" stroke="#a78bca" stroke-width="0.8" opacity="0.45"/>
+        <circle cx="305" cy="135" r="4" fill="rgba(140,100,200,0.12)" stroke="#a78bca" stroke-width="0.6" opacity="0.4"/>
+        <circle cx="305" cy="145" r="2.5" fill="#a78bca" opacity="0.2"/>
+
+        <!-- === CENTER: CHARACTER - back view, hunched over desk === -->
+        <g style="animation: headBop 2s ease-in-out infinite;">
+          <!-- Chair -->
+          <rect x="148" y="168" width="34" height="4" rx="2" fill="#a78bca" opacity="0.2"/>
+          <line x1="151" y1="172" x2="148" y2="190" stroke="#a78bca" stroke-width="2" stroke-linecap="round" opacity="0.18"/>
+          <line x1="179" y1="172" x2="182" y2="190" stroke="#a78bca" stroke-width="2" stroke-linecap="round" opacity="0.18"/>
+
+          <!-- Torso - back view, slightly hunched forward -->
+          <ellipse cx="165" cy="148" rx="17" ry="22" fill="#c4b0e0"/>
+          <!-- Hoodie hood bump on back -->
+          <ellipse cx="165" cy="130" rx="12" ry="5" fill="#b8a0d8" opacity="0.5"/>
+
+          <!-- Head - tilted forward/down, looking at screen -->
+          <!-- Neck leaning forward -->
+          <rect x="160" y="118" width="10" height="12" rx="4" fill="#c4b0e0"/>
+          <!-- Head - positioned forward and slightly down -->
+          <circle cx="168" cy="110" r="13" fill="#c4b0e0"/>
+
+          <!-- Headphones on head - from back -->
+          <path d="M155 107 Q155 95 160 91 Q164 88 168 87 Q172 88 176 91 Q181 95 181 107" fill="none" stroke="#e898bf" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="151" y="103" width="7" height="10" rx="3.5" fill="#e898bf"/>
+          <rect x="178" y="103" width="7" height="10" rx="3.5" fill="#e898bf"/>
+
+          <!-- Hair visible from back -->
+          <path d="M156 105 Q155 95 160 91 Q164 87 168 86 Q172 87 176 91 Q181 95 180 105" fill="#1a1230"/>
+          <!-- Hair texture lines -->
+          <path d="M160 92 L162 105" fill="none" stroke="rgba(100,70,160,0.15)" stroke-width="0.8"/>
+          <path d="M168 90 L168 104" fill="none" stroke="rgba(100,70,160,0.15)" stroke-width="0.8"/>
+          <path d="M175 92 L173 105" fill="none" stroke="rgba(100,70,160,0.15)" stroke-width="0.8"/>
+
+          <!-- Left arm reaching to keyboard area -->
+          <path d="M149 140 Q130 148 112 150" fill="none" stroke="#c4b0e0" stroke-width="6" stroke-linecap="round"/>
+          <!-- Left hand on keys -->
+          <circle cx="110" cy="150" r="4" fill="#c4b0e0" opacity="0.8"/>
+
+          <!-- Right arm reaching to beat pad/desk -->
+          <path d="M181 140 Q198 146 218 148" fill="none" stroke="#c4b0e0" stroke-width="6" stroke-linecap="round"/>
+          <!-- Right hand on pad -->
+          <circle cx="220" cy="148" r="4" fill="#c4b0e0" opacity="0.8"/>
+
+          <!-- Legs under desk -->
+          <path d="M157 168 L153 190" stroke="#c4b0e0" stroke-width="5" stroke-linecap="round"/>
+          <path d="M173 168 L177 190" stroke="#c4b0e0" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="151" cy="192" rx="7" ry="3" fill="#c4b0e0" opacity="0.7"/>
+          <ellipse cx="179" cy="192" rx="7" ry="3" fill="#c4b0e0" opacity="0.7"/>
+        </g>
+
+        <!-- Music notes -->
+        <text x="85" y="125" font-size="14" fill="#a78bca" style="animation:float1 3s ease-in-out infinite;">♪</text>
+        <text x="130" y="92" font-size="10" fill="#e898bf" style="animation:float2 3.8s ease-in-out infinite;">♫</text>
+        <text x="200" y="95" font-size="12" fill="#8ac4e8" style="animation:float3 4.2s ease-in-out infinite;">♬</text>
+        <text x="270" y="100" font-size="9" fill="#a78bca" style="animation:float1 3.5s ease-in-out infinite;">♪</text>
+
+        <!-- Sparkles -->
+        <circle cx="60" cy="128" r="1.2" fill="#c4b0e0" opacity="0.35" style="animation:float2 2.5s ease-in-out infinite;"/>
+        <circle cx="295" cy="108" r="1" fill="#e898bf" opacity="0.3" style="animation:float1 3s ease-in-out infinite;"/>
+
+      </svg>
+    </div>
+
+    <div class="char-info">
+      <div class="idle-hint">♪ 비트 작업 중...</div>
+    </div>
+  </div>
+
+  <div class="bottom-panel">
+    <div class="panel-handle" onclick="togglePanel()"><div class="handle-bar"></div></div>
+
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="switchTab('stats',this)"><div class="tab-icon">📊</div><div class="tab-name">STATS</div></div>
+      <div class="nav-tab" onclick="switchTab('tracks',this)"><div class="tab-icon">💿</div><div class="tab-name">TRACKS</div></div>
+      <div class="nav-tab" onclick="switchTab('shop',this)"><div class="tab-icon">🛒</div><div class="tab-name">SHOP</div></div>
+      <div class="nav-tab" onclick="switchTab('upgrade',this)"><div class="tab-icon">⬆️</div><div class="tab-name">UPGRADE</div></div>
+    </div>
+
+    <div class="panel-content" id="panelContent">
+      <div class="panel-inner">
+        <div id="tab-stats">
+          <div class="panel-title">Stats</div>
+          <div class="stats-detail">
+            <div class="stat-card money"><div class="s-label">MONEY</div><div class="s-value">₩12,400</div><div class="s-sub">+₩80/min auto · +₩120/click</div><div class="upgrade-btn">↑ Upgrade ₩5K</div></div>
+            <div class="stat-card fame"><div class="s-label">FAME</div><div class="s-value">23</div><div class="s-sub">Lv.1 무명</div><div class="upgrade-btn">↑ Upgrade ₩3K</div></div>
+            <div class="stat-card skill"><div class="s-label">SKILL</div><div class="s-value">8</div><div class="s-sub">Lv.1 비기너</div><div class="upgrade-btn">↑ Upgrade ₩4K</div></div>
+            <div class="stat-card vibe"><div class="s-label">VIBE</div><div class="s-value">72/100</div><div class="s-sub">+2/min 회복</div><div class="upgrade-btn">↑ Max+20 ₩6K</div></div>
+          </div>
+        </div>
+        <div id="tab-tracks" style="display:none;">
+          <div class="panel-title">Tracks</div>
+          <div class="action-item"><div class="action-icon beat">♪</div><div class="action-info"><div class="action-name">새벽 감성</div><div class="action-desc">Lo-fi · 퀄리티 B · 미발매</div></div><div class="action-cost">발매 →</div></div>
+          <div style="text-align:center;padding:20px;color:#5a4a77;font-size:0.7rem;">더 많은 비트를 만들어보세요</div>
+        </div>
+        <div id="tab-shop" style="display:none;">
+          <div class="panel-title">Shop</div>
+          <div class="action-item"><div class="action-icon" style="background:rgba(160,120,220,0.15);">🎧</div><div class="action-info"><div class="action-name">모니터 헤드폰</div><div class="action-desc">Skill +3 영구</div></div><div class="action-cost">₩8,000</div></div>
+          <div class="action-item"><div class="action-icon" style="background:rgba(168,232,138,0.12);">🎹</div><div class="action-info"><div class="action-name">미디 키보드</div><div class="action-desc">비트 퀄리티 +1등급</div></div><div class="action-cost">₩15,000</div></div>
+          <div class="action-item"><div class="action-icon" style="background:rgba(232,152,191,0.12);">💻</div><div class="action-info"><div class="action-name">DAW 정품</div><div class="action-desc">자동 수익 x2</div></div><div class="action-cost">₩30,000</div></div>
+        </div>
+        <div id="tab-upgrade" style="display:none;">
+          <div class="panel-title">Click Upgrade</div>
+          <div class="action-item"><div class="action-icon beat">🎵</div><div class="action-info"><div class="action-name">비트 작업 강화</div><div class="action-desc">클릭당 ₩120 → ₩180</div></div><div class="action-cost">₩10,000</div></div>
+          <div class="action-item"><div class="action-icon practice">📚</div><div class="action-info"><div class="action-name">연습 강화</div><div class="action-desc">클릭당 +1 Skill → +2</div></div><div class="action-cost">₩8,000</div></div>
+          <div class="action-item"><div class="action-icon" style="background:rgba(168,232,138,0.12);">✨</div><div class="action-info"><div class="action-name">영감 강화</div><div class="action-desc">클릭당 +5 Vibe → +8</div></div><div class="action-cost">₩7,000</div></div>
+          <div class="action-item"><div class="action-icon release">📤</div><div class="action-info"><div class="action-name">발매 강화</div><div class="action-desc">클릭당 Fame 보너스 +50%</div></div><div class="action-cost">₩12,000</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let panelOpen = false;
+  let money = 12400;
+  let vibe = 0;
+  let fever = false;
+  const VIBE_MAX = 500;
+  const FEVER_DURATION = 8000;
+
+  function togglePanel(){
+    panelOpen = !panelOpen;
+    document.getElementById('panelContent').classList.toggle('open', panelOpen);
+    document.getElementById('charArea').classList.toggle('shrunk', panelOpen);
+  }
+  function switchTab(tabName, el){
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    ['stats','tracks','shop','upgrade'].forEach(t=>{
+      document.getElementById('tab-'+t).style.display = t===tabName ? 'block' : 'none';
+    });
+    if(!panelOpen) togglePanel();
+  }
+
+  function formatMoney(n){
+    if(n >= 1e12) return (n/1e12).toFixed(1) + '조원';
+    if(n >= 1e8) return (n/1e8).toFixed(n%1e8===0?0:1) + '억원';
+    if(n >= 1e4){
+      const man = Math.floor(n/1e4);
+      const rest = n % 1e4;
+      return rest > 0 ? man+'만 '+rest.toLocaleString()+'원' : man+'만원';
+    }
+    return n.toLocaleString()+'원';
+  }
+
+  function doClick(container){
+    const earn = fever ? 240 : 120;
+    money += earn;
+
+    // Vibe increases per click
+    if(!fever){
+      vibe = Math.min(vibe + 3, VIBE_MAX);
+      updateVibe();
+      if(vibe >= VIBE_MAX) startFever();
+    }
+
+    // Floating reward text
+    const popup = document.createElement('div');
+    popup.className = 'click-reward';
+    popup.textContent = '+' + earn + '원';
+    if(fever) popup.style.color = '#f0a030';
+    popup.style.left = (120 + Math.random()*100) + 'px';
+    popup.style.top = (80 + Math.random()*40) + 'px';
+    container.appendChild(popup);
+    setTimeout(()=>popup.remove(), 1000);
+
+    document.getElementById('moneyVal').textContent = formatMoney(money);
+  }
+
+  function updateVibe(){
+    const pct = (vibe/VIBE_MAX)*100;
+    document.getElementById('vibeFill').style.width = pct+'%';
+    document.getElementById('vibeVal').textContent = vibe+'/'+VIBE_MAX;
+  }
+
+  function startFever(){
+    fever = true;
+    document.getElementById('vibeTrack').classList.add('fever');
+    document.getElementById('feverBadge').classList.add('active');
+    document.getElementById('vibeVal').textContent = 'x2!';
+    document.getElementById('vibeVal').style.color = '#f0a030';
+
+    setTimeout(()=>{
+      fever = false;
+      vibe = 0;
+      document.getElementById('vibeTrack').classList.remove('fever');
+      document.getElementById('feverBadge').classList.remove('active');
+      document.getElementById('vibeVal').style.color = '';
+      updateVibe();
+    }, FEVER_DURATION);
+  }
+</script>
+
+</body>
+</html>

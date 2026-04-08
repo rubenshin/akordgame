@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKORD - UI Mockup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #020204;
+    color: #e0dce8;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .phone-frame {
+    width: 390px;
+    height: 780px;
+    background: linear-gradient(160deg, #05050a 0%, #0a0812 30%, #150e24 70%, #1f1435 100%);
+    border-radius: 32px;
+    border: 1px solid rgba(120,80,180,0.08);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 80px rgba(90,50,140,0.08), 0 0 2px rgba(120,80,180,0.15);
+  }
+
+  /* Ambient glow */
+  .phone-frame::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -30px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(90,50,140,0.06);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  .phone-frame::after {
+    content: '';
+    position: absolute;
+    bottom: 100px;
+    left: -40px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(75,40,120,0.04);
+    filter: blur(50px);
+    pointer-events: none;
+  }
+
+  /* Header */
+  .header {
+    padding: 20px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .game-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: #7a6499;
+    text-transform: uppercase;
+  }
+
+  .stage-badge {
+    font-size: 0.65rem;
+    color: #4a3a66;
+    letter-spacing: 2px;
+    background: rgba(90,50,140,0.08);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(90,50,140,0.1);
+  }
+
+  /* Producer name */
+  .producer-section {
+    padding: 24px 24px 0;
+  }
+
+  .producer-name {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #e8e4f0;
+    letter-spacing: -0.5px;
+  }
+
+  .producer-title {
+    font-size: 0.75rem;
+    color: #4a3a66;
+    letter-spacing: 2px;
+    margin-top: 2px;
+  }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 20px 24px;
+  }
+
+  .stat-card {
+    background: rgba(15,10,25,0.6);
+    border: 1px solid rgba(90,50,140,0.08);
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(120,80,180,0.15), transparent);
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    color: #4a3a66;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .stat-money .stat-value { color: #b8a9d4; }
+  .stat-fame .stat-value { color: #e07aaf; }
+  .stat-skill .stat-value { color: #7ab8e0; }
+  .stat-vibe .stat-value { color: #a0e07a; }
+
+  .stat-bar {
+    margin-top: 8px;
+    height: 3px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .stat-money .stat-bar-fill { background: linear-gradient(90deg, #7a6499, #b8a9d4); width: 15%; }
+  .stat-fame .stat-bar-fill { background: linear-gradient(90deg, #a0507a, #e07aaf); width: 5%; }
+  .stat-skill .stat-bar-fill { background: linear-gradient(90deg, #507aa0, #7ab8e0); width: 10%; }
+  .stat-vibe .stat-bar-fill { background: linear-gradient(90deg, #5a8a40, #a0e07a); width: 72%; }
+
+  .stat-sub {
+    font-size: 0.6rem;
+    color: #3a2a55;
+    margin-top: 4px;
+  }
+
+  /* Idle earnings banner */
+  .idle-banner {
+    margin: 0 24px;
+    background: rgba(90,50,140,0.05);
+    border: 1px solid rgba(90,50,140,0.08);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .idle-label {
+    font-size: 0.7rem;
+    color: #4a3a66;
+    letter-spacing: 1px;
+  }
+
+  .idle-value {
+    font-size: 0.85rem;
+    color: #7a6499;
+    font-weight: 600;
+  }
+
+  /* Actions */
+  .actions-section {
+    padding: 16px 24px;
+  }
+
+  .actions-label {
+    font-size: 0.6rem;
+    color: #3a2a55;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .action-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .action-btn {
+    background: rgba(15,10,25,0.5);
+    border: 1px solid rgba(90,50,140,0.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .action-btn:hover {
+    border-color: rgba(120,80,180,0.2);
+    background: rgba(20,14,35,0.7);
+    transform: translateX(4px);
+  }
+
+  .action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .action-icon.beat { background: rgba(120,80,180,0.12); }
+  .action-icon.release { background: rgba(224,122,175,0.1); }
+  .action-icon.practice { background: rgba(122,184,224,0.1); }
+  .action-icon.shop { background: rgba(160,224,122,0.1); }
+
+  .action-info {
+    flex: 1;
+  }
+
+  .action-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #d0cad8;
+  }
+
+  .action-desc {
+    font-size: 0.65rem;
+    color: #4a3a66;
+    margin-top: 2px;
+  }
+
+  .action-cost {
+    font-size: 0.65rem;
+    color: #5a4a77;
+    font-weight: 500;
+  }
+
+  /* Event log */
+  .event-log {
+    margin: 0 24px 20px;
+    padding: 12px 14px;
+    background: rgba(5,5,10,0.5);
+    border-radius: 12px;
+    border: 1px solid rgba(90,50,140,0.05);
+  }
+
+  .event-item {
+    font-size: 0.7rem;
+    color: #4a3a66;
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(90,50,140,0.04);
+  }
+
+  .event-item:last-child { border-bottom: none; }
+  .event-item span { color: #7a6499; }
+
+  /* Bottom nav hint */
+  .bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    background: rgba(5,5,10,0.8);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(90,50,140,0.06);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    opacity: 0.4;
+    font-size: 0.55rem;
+    color: #7a6499;
+    letter-spacing: 1px;
+  }
+
+  .nav-item.active { opacity: 1; }
+  .nav-item .nav-icon { font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- Header -->
+  <div class="header">
+    <div class="game-title">AKORD</div>
+    <div class="stage-badge">STAGE 1 · 방구석</div>
+  </div>
+
+  <!-- Producer -->
+  <div class="producer-section">
+    <div class="producer-name">YOONHA</div>
+    <div class="producer-title">BEDROOM PRODUCER</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card stat-money">
+      <div class="stat-label">Money</div>
+      <div class="stat-value">₩ 12,400</div>
+      <div class="stat-bar"><div class="stat-bar-fill"></div></div>
+      <div class="stat-sub">+₩80 / min</div>
+    </div>
+    <div class="stat-card stat-fame">
+      <div class="stat-label">Fame</div>
+      <div class="stat-value">23</div>
+      <div class="stat-bar"><div class="stat-bar-fill"></div></div>
+      <div class="stat-sub">Lv.1 무명</div>
+    </div>
+    <div class="stat-card stat-skill">
+      <div class="stat-label">Skill</div>
+      <div class="stat-value">8</div>
+      <div class="stat-bar"><div class="stat-bar-fill"></div></div>
+      <div class="stat-sub">Lv.1 비기너</div>
+    </div>
+    <div class="stat-card stat-vibe">
+      <div class="stat-label">Vibe</div>
+      <div class="stat-value">72</div>
+      <div class="stat-bar"><div class="stat-bar-fill"></div></div>
+      <div class="stat-sub">자동 회복 중</div>
+    </div>
+  </div>
+
+  <!-- Idle -->
+  <div class="idle-banner">
+    <div class="idle-label">자동 수익</div>
+    <div class="idle-value">+₩80 / min · +2 Vibe / min</div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions-section">
+    <div class="actions-label">Actions</div>
+    <div class="action-list">
+      <div class="action-btn">
+        <div class="action-icon beat">🎵</div>
+        <div class="action-info">
+          <div class="action-name">비트 만들기</div>
+          <div class="action-desc">영감을 소모해서 새로운 곡 작업</div>
+        </div>
+        <div class="action-cost">-20 Vibe</div>
+      </div>
+      <div class="action-btn">
+        <div class="action-icon release">📤</div>
+        <div class="action-info">
+          <div class="action-name">곡 발매</div>
+          <div class="action-desc">사운드클라우드에 업로드</div>
+        </div>
+        <div class="action-cost">곡 필요</div>
+      </div>
+      <div class="action-btn">
+        <div class="action-icon practice">📚</div>
+        <div class="action-info">
+          <div class="action-name">연습하기</div>
+          <div class="action-desc">유튜브 튜토리얼로 실력 업</div>
+        </div>
+        <div class="action-cost">-₩500</div>
+      </div>
+      <div class="action-btn">
+        <div class="action-icon shop">🛒</div>
+        <div class="action-info">
+          <div class="action-name">장비 구매</div>
+          <div class="action-desc">스탯 영구 업그레이드</div>
+        </div>
+        <div class="action-cost">상점 →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Log -->
+  <div class="event-log">
+    <div class="event-item"><span>♪</span> 새벽 감성 비트 작업 완료</div>
+    <div class="event-item"><span>↑</span> 사운드클라우드 리스너 +12</div>
+    <div class="event-item"><span>!</span> 영감이 떠올랐다! Vibe +15</div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-bar">
+    <div class="nav-item active">
+      <div class="nav-icon">🏠</div>
+      HOME
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">🎵</div>
+      TRACKS
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">⬆️</div>
+      UPGRADE
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">📊</div>
+      STATS
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

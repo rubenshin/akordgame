@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKORD - Character UI v3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #020204;
+    color: #e0dce8;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .phone-frame {
+    width: 390px;
+    height: 780px;
+    background: linear-gradient(160deg, #0e0a1a 0%, #161028 40%, #1f1638 70%, #2a1d48 100%);
+    border-radius: 32px;
+    border: 1px solid rgba(140,100,200,0.12);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 80px rgba(120,70,180,0.1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ambient-1 {
+    position: absolute; top: 40px; right: -10px; width: 200px; height: 200px;
+    border-radius: 50%; background: rgba(140,90,200,0.07); filter: blur(60px); pointer-events: none;
+  }
+  .ambient-2 {
+    position: absolute; bottom: 220px; left: -30px; width: 150px; height: 150px;
+    border-radius: 50%; background: rgba(100,60,170,0.05); filter: blur(50px); pointer-events: none;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 18px 22px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .game-title { font-size: 1.05rem; font-weight: 600; letter-spacing: 4px; color: #a78bca; }
+
+  .stage-badge {
+    font-size: 0.58rem; color: #8a70b0; letter-spacing: 2px;
+    background: rgba(140,100,200,0.1); padding: 4px 10px; border-radius: 20px;
+    border: 1px solid rgba(140,100,200,0.15);
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    padding: 14px 22px 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stat-pill {
+    flex: 1;
+    background: rgba(20,14,36,0.7);
+    border: 1px solid rgba(140,100,200,0.1);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .stat-pill .sp-icon { font-size: 0.9rem; }
+  .stat-pill .sp-val { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
+  .stat-pill .sp-label { font-size: 0.5rem; color: #6a5a8a; letter-spacing: 1px; margin-top: 2px; }
+
+  .stat-pill.money .sp-val { color: #c4b0e0; }
+  .stat-pill.fame .sp-val { color: #e898bf; }
+  .stat-pill.skill .sp-val { color: #8ac4e8; }
+  .stat-pill.vibe .sp-val { color: #a8e88a; }
+
+  /* IDLE BANNER */
+  .idle-banner {
+    margin: 10px 22px 0;
+    background: rgba(140,100,200,0.06);
+    border: 1px solid rgba(140,100,200,0.1);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .idle-label { font-size: 0.6rem; color: #7a6499; letter-spacing: 1px; }
+  .idle-value { font-size: 0.7rem; color: #a78bca; font-weight: 600; }
+
+  /* CHARACTER */
+  .character-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .character-area.shrunk {
+    transform: scale(0.38) translateY(-140px);
+    opacity: 0.6;
+  }
+
+  .character-container { position: relative; width: 200px; height: 250px; }
+
+  .char-glow {
+    position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%);
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(160,120,220,0.14) 0%, transparent 70%);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  }
+
+  @keyframes bop {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .character-svg {
+    position: relative; z-index: 1;
+    filter: drop-shadow(0 8px 24px rgba(140,90,200,0.15));
+  }
+
+  .char-info {
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .producer-name { font-size: 1.3rem; font-weight: 700; color: #efe8f8; letter-spacing: 1px; }
+  .producer-title { font-size: 0.6rem; color: #7a6499; letter-spacing: 3px; margin-top: 3px; }
+  .idle-hint {
+    margin-top: 8px; font-size: 0.6rem; color: #5a4a77; letter-spacing: 1px;
+    animation: fadeInOut 2s ease-in-out infinite;
+  }
+
+  @keyframes fadeInOut {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+
+  @keyframes float1 { 0%,100% { transform: translateY(0); opacity: 0.35; } 50% { transform: translateY(-10px); opacity: 0.7; } }
+  @keyframes float2 { 0%,100% { transform: translateY(0); opacity: 0.25; } 50% { transform: translateY(-7px); opacity: 0.5; } }
+  @keyframes float3 { 0%,100% { transform: translateY(0); opacity: 0.2; } 50% { transform: translateY(-12px); opacity: 0.4; } }
+
+  /* BOTTOM PANEL */
+  .bottom-panel {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    z-index: 10;
+  }
+
+  .panel-handle {
+    display: flex; justify-content: center; padding: 8px; cursor: pointer;
+  }
+
+  .handle-bar {
+    width: 36px; height: 4px;
+    background: rgba(160,120,220,0.3); border-radius: 2px;
+  }
+
+  /* TABS - bigger, more visible */
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 10px;
+  }
+
+  .nav-tab {
+    flex: 1;
+    background: rgba(22,16,40,0.85);
+    border: 1px solid rgba(140,100,200,0.15);
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-tab:hover {
+    border-color: rgba(160,120,220,0.35);
+    background: rgba(35,25,55,0.9);
+    transform: translateY(-2px);
+  }
+
+  .nav-tab.active {
+    border-color: rgba(160,120,220,0.4);
+    background: rgba(40,28,65,0.95);
+    box-shadow: 0 0 12px rgba(140,100,200,0.1);
+  }
+
+  .nav-tab .tab-icon { font-size: 1.3rem; }
+  .nav-tab .tab-name {
+    font-size: 0.6rem; font-weight: 600;
+    color: #6a5a8a; letter-spacing: 1.5px; margin-top: 4px;
+  }
+  .nav-tab.active .tab-name { color: #a78bca; }
+
+  /* PANEL CONTENT */
+  .panel-content {
+    background: rgba(12,8,22,0.96);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(140,100,200,0.15);
+    max-height: 0; overflow-y: auto;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .panel-content.open { max-height: 440px; }
+
+  .panel-inner { padding: 10px 18px 24px; }
+
+  .panel-title {
+    font-size: 0.6rem; color: #8a70b0; letter-spacing: 3px;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+
+  .action-item {
+    background: rgba(25,18,42,0.6);
+    border: 1px solid rgba(140,100,200,0.1);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
+  }
+
+  .action-item:hover {
+    border-color: rgba(160,120,220,0.25);
+    transform: translateX(4px);
+  }
+
+  .action-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; flex-shrink: 0;
+  }
+
+  .action-icon.beat { background: rgba(160,120,220,0.15); }
+  .action-icon.release { background: rgba(232,152,191,0.12); }
+  .action-icon.practice { background: rgba(138,196,232,0.12); }
+  .action-icon.collab { background: rgba(232,210,152,0.12); }
+
+  .action-info { flex: 1; }
+  .action-name { font-size: 0.85rem; font-weight: 600; color: #ddd4e8; }
+  .action-desc { font-size: 0.6rem; color: #7a6499; margin-top: 2px; }
+  .action-cost { font-size: 0.65rem; color: #8a7aaa; font-weight: 500; }
+
+  .stats-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .stat-card {
+    background: rgba(25,18,42,0.6);
+    border: 1px solid rgba(140,100,200,0.1);
+    border-radius: 14px; padding: 14px;
+  }
+
+  .stat-card::before {
+    content: ''; display: block; height: 2px; border-radius: 1px; margin-bottom: 10px;
+  }
+
+  .stat-card.money::before { background: linear-gradient(90deg, #a78bca, transparent); }
+  .stat-card.fame::before { background: linear-gradient(90deg, #e898bf, transparent); }
+  .stat-card.skill::before { background: linear-gradient(90deg, #8ac4e8, transparent); }
+  .stat-card.vibe::before { background: linear-gradient(90deg, #a8e88a, transparent); }
+
+  .stat-card .s-label { font-size: 0.6rem; color: #7a6499; letter-spacing: 2px; }
+  .stat-card .s-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+  .stat-card.money .s-value { color: #c4b0e0; }
+  .stat-card.fame .s-value { color: #e898bf; }
+  .stat-card.skill .s-value { color: #8ac4e8; }
+  .stat-card.vibe .s-value { color: #a8e88a; }
+  .stat-card .s-sub { font-size: 0.55rem; color: #5a4a77; margin-top: 4px; }
+
+  .upgrade-btn {
+    margin-top: 8px; font-size: 0.6rem; color: #a78bca;
+    background: rgba(140,100,200,0.12); border: 1px solid rgba(140,100,200,0.2);
+    border-radius: 8px; padding: 5px 10px; cursor: pointer; display: inline-block;
+  }
+
+  .upgrade-btn:hover { background: rgba(140,100,200,0.2); }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="ambient-1"></div>
+  <div class="ambient-2"></div>
+
+  <div class="header">
+    <div class="game-title">AKORD</div>
+    <div class="stage-badge">STAGE 1 · 방구석</div>
+  </div>
+
+  <!-- Stats always visible -->
+  <div class="stats-row">
+    <div class="stat-pill money">
+      <div class="sp-icon">💰</div>
+      <div class="sp-val">₩12.4K</div>
+      <div class="sp-label">MONEY</div>
+    </div>
+    <div class="stat-pill fame">
+      <div class="sp-icon">⭐</div>
+      <div class="sp-val">23</div>
+      <div class="sp-label">FAME</div>
+    </div>
+    <div class="stat-pill skill">
+      <div class="sp-icon">🎯</div>
+      <div class="sp-val">Lv.1</div>
+      <div class="sp-label">SKILL</div>
+    </div>
+    <div class="stat-pill vibe">
+      <div class="sp-icon">✨</div>
+      <div class="sp-val">72</div>
+      <div class="sp-label">VIBE</div>
+    </div>
+  </div>
+
+  <!-- Idle banner -->
+  <div class="idle-banner">
+    <div class="idle-label">🔄 자동 수익</div>
+    <div class="idle-value">+₩80/min · +2 Vibe/min</div>
+  </div>
+
+  <!-- Character center -->
+  <div class="character-area" id="charArea">
+    <div class="character-container">
+      <div class="char-glow"></div>
+      <svg class="character-svg" width="200" height="250" viewBox="0 0 200 250" style="animation: bop 2.5s ease-in-out infinite;">
+        <ellipse cx="100" cy="242" rx="35" ry="6" fill="rgba(140,90,200,0.08)"/>
+
+        <!-- Body hoodie -->
+        <rect x="62" y="128" width="76" height="68" rx="20" fill="#2a1f48" stroke="rgba(160,120,220,0.2)" stroke-width="1"/>
+        <line x1="88" y1="130" x2="86" y2="144" stroke="rgba(160,120,220,0.25)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="112" y1="130" x2="114" y2="144" stroke="rgba(160,120,220,0.25)" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="86" cy="145" r="1.8" fill="rgba(160,120,220,0.3)"/>
+        <circle cx="114" cy="145" r="1.8" fill="rgba(160,120,220,0.3)"/>
+        <rect x="78" y="165" width="44" height="14" rx="7" fill="rgba(160,120,220,0.06)" stroke="rgba(160,120,220,0.12)" stroke-width="0.8"/>
+
+        <!-- BIG HEAD -->
+        <ellipse cx="100" cy="88" rx="44" ry="42" fill="#f5e6d0"/>
+        <!-- Blush -->
+        <ellipse cx="70" cy="98" rx="9" ry="5.5" fill="rgba(235,150,170,0.28)"/>
+        <ellipse cx="130" cy="98" rx="9" ry="5.5" fill="rgba(235,150,170,0.28)"/>
+
+        <!-- Hair -->
+        <ellipse cx="100" cy="62" rx="48" ry="28" fill="#1a1230"/>
+        <ellipse cx="64" cy="72" rx="12" ry="16" fill="#1a1230"/>
+        <ellipse cx="136" cy="72" rx="12" ry="16" fill="#1a1230"/>
+        <ellipse cx="82" cy="58" rx="14" ry="9" fill="#1a1230"/>
+        <ellipse cx="112" cy="55" rx="16" ry="10" fill="#1a1230"/>
+        <ellipse cx="96" cy="53" rx="11" ry="8" fill="#1a1230"/>
+        <path d="M72 50 Q88 40 100 44 Q112 40 128 50" fill="none" stroke="rgba(160,120,220,0.12)" stroke-width="1.5"/>
+
+        <!-- Headphones -->
+        <path d="M54 82 Q50 58 66 46 Q80 36 100 34 Q120 36 134 46 Q150 58 146 82" fill="none" stroke="#3d2d66" stroke-width="5.5" stroke-linecap="round"/>
+        <rect x="45" y="76" width="16" height="20" rx="8" fill="#3d2d66" stroke="rgba(160,120,220,0.3)" stroke-width="1"/>
+        <rect x="48" y="80" width="10" height="12" rx="5" fill="rgba(160,120,220,0.2)"/>
+        <rect x="139" y="76" width="16" height="20" rx="8" fill="#3d2d66" stroke="rgba(160,120,220,0.3)" stroke-width="1"/>
+        <rect x="142" y="80" width="10" height="12" rx="5" fill="rgba(160,120,220,0.2)"/>
+
+        <!-- Eyes - big sparkly -->
+        <ellipse cx="86" cy="92" rx="7.5" ry="8.5" fill="#1a1230"/>
+        <ellipse cx="114" cy="92" rx="7.5" ry="8.5" fill="#1a1230"/>
+        <circle cx="89" cy="90" r="3" fill="rgba(255,255,255,0.85)"/>
+        <circle cx="117" cy="90" r="3" fill="rgba(255,255,255,0.85)"/>
+        <circle cx="84" cy="94" r="1.5" fill="rgba(255,255,255,0.4)"/>
+        <circle cx="112" cy="94" r="1.5" fill="rgba(255,255,255,0.4)"/>
+
+        <!-- Smile -->
+        <path d="M92 108 Q100 114 108 108" fill="none" stroke="#c49080" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Arms -->
+        <ellipse cx="54" cy="155" rx="11" ry="9" fill="#2a1f48"/>
+        <ellipse cx="146" cy="155" rx="11" ry="9" fill="#2a1f48"/>
+        <circle cx="49" cy="159" r="5.5" fill="#f5e6d0"/>
+        <circle cx="151" cy="159" r="5.5" fill="#f5e6d0"/>
+
+        <!-- Legs -->
+        <rect x="76" y="194" width="16" height="24" rx="8" fill="#1a1230"/>
+        <rect x="108" y="194" width="16" height="24" rx="8" fill="#1a1230"/>
+        <ellipse cx="83" cy="220" rx="12" ry="7" fill="#3d2d66"/>
+        <ellipse cx="117" cy="220" rx="12" ry="7" fill="#3d2d66"/>
+        <ellipse cx="80" cy="218" rx="4.5" ry="2.2" fill="rgba(160,120,220,0.2)"/>
+        <ellipse cx="114" cy="218" rx="4.5" ry="2.2" fill="rgba(160,120,220,0.2)"/>
+
+        <!-- Laptop -->
+        <rect x="72" y="180" width="56" height="5" rx="2.5" fill="#2a1f48" stroke="rgba(160,120,220,0.2)" stroke-width="0.5"/>
+        <rect x="74" y="158" width="52" height="24" rx="3" fill="#161028" stroke="rgba(160,120,220,0.15)" stroke-width="0.8"/>
+        <rect x="77" y="161" width="46" height="18" rx="2" fill="rgba(140,100,200,0.08)"/>
+        <polyline points="82,170 86,166 90,172 94,164 98,171 102,167 106,173 110,165 114,169 118,166" fill="none" stroke="rgba(160,120,220,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- Music notes -->
+        <text x="152" y="55" font-size="15" fill="rgba(160,120,220,0.45)" style="animation: float1 3s ease-in-out infinite;">♪</text>
+        <text x="36" y="46" font-size="11" fill="rgba(160,120,220,0.35)" style="animation: float2 4s ease-in-out infinite;">♫</text>
+        <text x="158" y="35" font-size="10" fill="rgba(160,120,220,0.28)" style="animation: float3 3.5s ease-in-out infinite;">♬</text>
+
+        <!-- Sparkles -->
+        <circle cx="42" cy="34" r="1.5" fill="rgba(200,180,240,0.45)" style="animation: float2 2.5s ease-in-out infinite;"/>
+        <circle cx="162" cy="28" r="1.2" fill="rgba(200,180,240,0.35)" style="animation: float1 3s ease-in-out infinite;"/>
+        <circle cx="155" cy="70" r="1" fill="rgba(200,180,240,0.3)" style="animation: float3 2.8s ease-in-out infinite;"/>
+      </svg>
+    </div>
+
+    <div class="char-info">
+      <div class="producer-name">YOONHA</div>
+      <div class="producer-title">BEDROOM PRODUCER</div>
+      <div class="idle-hint">♪ 비트 작업 중...</div>
+    </div>
+  </div>
+
+  <!-- Bottom Panel -->
+  <div class="bottom-panel">
+    <div class="panel-handle" onclick="togglePanel()">
+      <div class="handle-bar"></div>
+    </div>
+
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="switchTab('actions', this)">
+        <div class="tab-icon">🎵</div>
+        <div class="tab-name">ACTION</div>
+      </div>
+      <div class="nav-tab" onclick="switchTab('stats', this)">
+        <div class="tab-icon">📊</div>
+        <div class="tab-name">STATS</div>
+      </div>
+      <div class="nav-tab" onclick="switchTab('tracks', this)">
+        <div class="tab-icon">💿</div>
+        <div class="tab-name">TRACKS</div>
+      </div>
+      <div class="nav-tab" onclick="switchTab('shop', this)">
+        <div class="tab-icon">🛒</div>
+        <div class="tab-name">SHOP</div>
+      </div>
+    </div>
+
+    <div class="panel-content" id="panelContent">
+      <div class="panel-inner">
+        <div id="tab-actions">
+          <div class="panel-title">Actions</div>
+          <div class="action-item">
+            <div class="action-icon beat">🎵</div>
+            <div class="action-info"><div class="action-name">비트 만들기</div><div class="action-desc">영감을 소모해서 새로운 곡 작업</div></div>
+            <div class="action-cost">-20 Vibe</div>
+          </div>
+          <div class="action-item">
+            <div class="action-icon release">📤</div>
+            <div class="action-info"><div class="action-name">곡 발매</div><div class="action-desc">사운드클라우드에 업로드</div></div>
+            <div class="action-cost">곡 필요</div>
+          </div>
+          <div class="action-item">
+            <div class="action-icon practice">📚</div>
+            <div class="action-info"><div class="action-name">연습하기</div><div class="action-desc">유튜브 튜토리얼로 실력 업</div></div>
+            <div class="action-cost">-₩500</div>
+          </div>
+          <div class="action-item">
+            <div class="action-icon collab">🤝</div>
+            <div class="action-info"><div class="action-name">콜라보</div><div class="action-desc">다른 아티스트와 협업</div></div>
+            <div class="action-cost">Fame 50+</div>
+          </div>
+        </div>
+
+        <div id="tab-stats" style="display:none;">
+          <div class="panel-title">Stats</div>
+          <div class="stats-detail">
+            <div class="stat-card money"><div class="s-label">MONEY</div><div class="s-value">₩12,400</div><div class="s-sub">+₩80 / min</div><div class="upgrade-btn">↑ Upgrade ₩5K</div></div>
+            <div class="stat-card fame"><div class="s-label">FAME</div><div class="s-value">23</div><div class="s-sub">Lv.1 무명</div><div class="upgrade-btn">↑ Upgrade ₩3K</div></div>
+            <div class="stat-card skill"><div class="s-label">SKILL</div><div class="s-value">8</div><div class="s-sub">Lv.1 비기너</div><div class="upgrade-btn">↑ Upgrade ₩4K</div></div>
+            <div class="stat-card vibe"><div class="s-label">VIBE</div><div class="s-value">72/100</div><div class="s-sub">+2/min 회복</div><div class="upgrade-btn">↑ Max+20 ₩6K</div></div>
+          </div>
+        </div>
+
+        <div id="tab-tracks" style="display:none;">
+          <div class="panel-title">Tracks</div>
+          <div class="action-item">
+            <div class="action-icon beat">♪</div>
+            <div class="action-info"><div class="action-name">새벽 감성</div><div class="action-desc">Lo-fi · 퀄리티 B · 미발매</div></div>
+            <div class="action-cost">발매 →</div>
+          </div>
+          <div style="text-align:center;padding:20px;color:#5a4a77;font-size:0.7rem;">더 많은 비트를 만들어보세요</div>
+        </div>
+
+        <div id="tab-shop" style="display:none;">
+          <div class="panel-title">Shop</div>
+          <div class="action-item">
+            <div class="action-icon" style="background:rgba(160,120,220,0.15);">🎧</div>
+            <div class="action-info"><div class="action-name">모니터 헤드폰</div><div class="action-desc">Skill +3 영구 증가</div></div>
+            <div class="action-cost">₩8,000</div>
+          </div>
+          <div class="action-item">
+            <div class="action-icon" style="background:rgba(168,232,138,0.12);">🎹</div>
+            <div class="action-info"><div class="action-name">미디 키보드</div><div class="action-desc">비트 퀄리티 +1등급</div></div>
+            <div class="action-cost">₩15,000</div>
+          </div>
+          <div class="action-item">
+            <div class="action-icon" style="background:rgba(232,152,191,0.12);">💻</div>
+            <div class="action-info"><div class="action-name">DAW 정품</div><div class="action-desc">자동 수익 x2</div></div>
+            <div class="action-cost">₩30,000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let panelOpen = false;
+
+  function togglePanel() {
+    panelOpen = !panelOpen;
+    const content = document.getElementById('panelContent');
+    const charArea = document.getElementById('charArea');
+    if (panelOpen) { content.classList.add('open'); charArea.classList.add('shrunk'); }
+    else { content.classList.remove('open'); charArea.classList.remove('shrunk'); }
+  }
+
+  function switchTab(tabName, el) {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['actions', 'stats', 'tracks', 'shop'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === tabName ? 'block' : 'none';
+    });
+    if (!panelOpen) togglePanel();
+  }
+</script>
+
+</body>
+</html>

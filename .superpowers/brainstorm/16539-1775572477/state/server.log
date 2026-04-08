@@ -1,0 +1,13 @@
+{"type":"server-started","port":56025,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:56025","screen_dir":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content","state_dir":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/state"}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/stage-colors.html"}
+{"source":"user-event","type":"click","text":"🎧\n      Bedroom\n    \n    \n      1. 방구석\n      어둡고 몽환적인 퍼플 — Blonde 앨범 느낌의 고독한 새벽 작업","choice":"stage1","id":null,"timestamp":1775573009861}
+{"source":"user-event","type":"click","text":"💿\n      Label\n    \n    \n      4. 레이블\n      코랄/피치 그라디언트 — \"Never Enough\" 시대 따뜻한 성공의 빛","choice":"stage4","id":null,"timestamp":1775573013189}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/stage-colors-v2.html"}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/ui-mockup-main.html"}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/ui-mockup-character.html"}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/ui-mockup-character-v2.html"}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/ui-mockup-character-v3.html"}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/ui-mockup-character-v4.html"}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/ui-mockup-character-v5.html"}
+{"type":"screen-added","file":"/Users/helloapolo/akordgame/.superpowers/brainstorm/16539-1775572477/content/ui-mockup-character-v6.html"}
+{"type":"server-stopped","reason":"owner process exited"}
