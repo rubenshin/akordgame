@@ -51,6 +51,19 @@ document.addEventListener("DOMContentLoaded", function() {
   // Delegated panel clicks
   document.getElementById("panelContent").addEventListener("click", onPanelClick);
 
+  // Settings & name change
+  document.getElementById("settingsBtn").addEventListener("click", openSettings);
+  document.getElementById("settingsCloseBtn").addEventListener("click", closeSettings);
+  document.getElementById("nameChangeBtn").addEventListener("click", openNameChange);
+  document.getElementById("nameChangeCancelBtn").addEventListener("click", closeNameChange);
+  document.getElementById("nameChangeConfirmBtn").addEventListener("click", confirmNameChange);
+  document.getElementById("newNameInput").addEventListener("input", onNewNameInput);
+  document.getElementById("newNameInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && !document.getElementById("nameChangeConfirmBtn").disabled) {
+      confirmNameChange();
+    }
+  });
+
   // ── Intervals ──
   setInterval(idleTick, CONFIG.IDLE_INTERVAL);
   setInterval(saveGame, CONFIG.AUTO_SAVE_INTERVAL);
@@ -416,6 +429,106 @@ function submitName() {
   document.getElementById("nameScreen").classList.add("hidden");
   document.getElementById("producerName").textContent = name;
   saveGame();
+}
+
+// ── Settings modal ───────────────────────────────────────────────────────────
+function openSettings() {
+  updateNameChangeCostDisplay();
+  document.getElementById("settingsModal").classList.remove("hidden");
+}
+
+function closeSettings() {
+  document.getElementById("settingsModal").classList.add("hidden");
+}
+
+function updateNameChangeCostDisplay() {
+  var costEl = document.getElementById("nameChangeCost");
+  if (gs.nameChangeCount < CONFIG.NAME_FREE_CHANGES) {
+    costEl.textContent = "무료";
+    costEl.style.color = "#a8e88a";
+  } else {
+    costEl.textContent = formatMoney(CONFIG.NAME_CHANGE_COST);
+    costEl.style.color = "#e898bf";
+  }
+}
+
+// ── Name change modal ────────────────────────────────────────────────────────
+function openNameChange() {
+  closeSettings();
+  var modal = document.getElementById("nameChangeModal");
+  var input = document.getElementById("newNameInput");
+  var hint = document.getElementById("newNameHint");
+  var costDisplay = document.getElementById("nameChangeCostDisplay");
+  var confirmBtn = document.getElementById("nameChangeConfirmBtn");
+
+  document.getElementById("currentNameDisplay").textContent = gs.producerName;
+  input.value = "";
+  hint.textContent = "";
+  confirmBtn.disabled = true;
+
+  if (gs.nameChangeCount < CONFIG.NAME_FREE_CHANGES) {
+    costDisplay.textContent = "무료";
+    costDisplay.style.color = "#a8e88a";
+  } else {
+    costDisplay.textContent = formatMoney(CONFIG.NAME_CHANGE_COST) + " 필요";
+    costDisplay.style.color = "#e898bf";
+  }
+
+  modal.classList.remove("hidden");
+  input.focus();
+}
+
+function closeNameChange() {
+  document.getElementById("nameChangeModal").classList.add("hidden");
+}
+
+function onNewNameInput() {
+  var input = document.getElementById("newNameInput");
+  var hint = document.getElementById("newNameHint");
+  var btn = document.getElementById("nameChangeConfirmBtn");
+
+  input.value = input.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, "");
+  var val = input.value.trim();
+
+  if (val.length === 0) {
+    hint.textContent = "";
+    btn.disabled = true;
+  } else if (val.length < CONFIG.NAME_MIN_LENGTH) {
+    hint.textContent = "최소 " + CONFIG.NAME_MIN_LENGTH + "자 이상";
+    btn.disabled = true;
+  } else if (!isValidName(val)) {
+    hint.textContent = "한글, 영문, 숫자만 가능";
+    btn.disabled = true;
+  } else if (val === gs.producerName) {
+    hint.textContent = "현재 이름과 동일합니다";
+    btn.disabled = true;
+  } else {
+    hint.textContent = "";
+    btn.disabled = false;
+  }
+}
+
+function confirmNameChange() {
+  var input = document.getElementById("newNameInput");
+  var name = input.value.trim();
+  if (!isValidName(name) || name === gs.producerName) return;
+
+  var isFree = gs.nameChangeCount < CONFIG.NAME_FREE_CHANGES;
+  if (!isFree) {
+    if (gs.money < CONFIG.NAME_CHANGE_COST) {
+      showToast("자금이 부족합니다! (" + formatMoney(CONFIG.NAME_CHANGE_COST) + " 필요)");
+      return;
+    }
+    gs.money -= CONFIG.NAME_CHANGE_COST;
+  }
+
+  gs.producerName = name;
+  gs.nameChangeCount++;
+  document.getElementById("producerName").textContent = name;
+  closeNameChange();
+  renderMoney();
+  saveGame();
+  showToast("이름이 '" + name + "'(으)로 변경되었습니다!");
 }
 
 // ── Toast notification ────────────────────────────────────────────────────────
