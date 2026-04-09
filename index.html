@@ -35,7 +35,10 @@
       <div class="producer-title" id="producerTitle">BEDROOM PRODUCER</div>
       <div class="stage-badge" id="stageBadge">STAGE 1 · 방구석</div>
     </div>
-    <div class="game-logo">AKORD</div>
+    <div class="header-right">
+      <div class="game-logo">AKORD</div>
+      <button class="settings-btn" id="settingsBtn">⚙️</button>
+    </div>
   </div>
 
   <!-- Money Display -->
@@ -180,6 +183,37 @@
         <div id="tab-tracks"></div>
         <div id="tab-shop" style="display:none;"></div>
         <div id="tab-upgrade" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-title">설정</div>
+      <div class="modal-item" id="nameChangeBtn">
+        <div class="modal-item-icon">✏️</div>
+        <div class="modal-item-info">
+          <div class="modal-item-name">이름 변경</div>
+          <div class="modal-item-desc" id="nameChangeCost">무료</div>
+        </div>
+        <div class="modal-item-arrow">→</div>
+      </div>
+      <button class="modal-close-btn" id="settingsCloseBtn">닫기</button>
+    </div>
+  </div>
+
+  <!-- Name Change Modal -->
+  <div class="modal-overlay hidden" id="nameChangeModal">
+    <div class="modal-box">
+      <div class="modal-title">이름 변경</div>
+      <div class="modal-current-name">현재: <span id="currentNameDisplay"></span></div>
+      <input type="text" class="name-input" id="newNameInput" maxlength="8" autocomplete="off" spellcheck="false" placeholder="새 이름 입력">
+      <div class="name-hint" id="newNameHint"></div>
+      <div class="modal-cost" id="nameChangeCostDisplay">무료</div>
+      <div class="modal-buttons">
+        <button class="modal-btn modal-btn-cancel" id="nameChangeCancelBtn">취소</button>
+        <button class="modal-btn modal-btn-confirm" id="nameChangeConfirmBtn" disabled>확인</button>
       </div>
     </div>
   </div>
