@@ -243,4 +243,7 @@ function renderAll() {
   renderMoney();
   renderStats();
   renderVibe();
+  if (gs.producerName) {
+    document.getElementById("producerName").textContent = gs.producerName;
+  }
 }

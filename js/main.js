@@ -4,6 +4,12 @@ var panelOpen = false;
 var currentTab = "tracks";
 var feverTimer = null;
 
+// ── Name validation ─────────────────────────────────────────────────────────
+function isValidName(name) {
+  if (name.length < CONFIG.NAME_MIN_LENGTH || name.length > CONFIG.NAME_MAX_LENGTH) return false;
+  return /^[가-힣a-zA-Z0-9]+$/.test(name);
+}
+
 // ── Init ────────────────────────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", function() {
   var wasLoaded = loadGame();
@@ -20,6 +26,15 @@ document.addEventListener("DOMContentLoaded", function() {
   recalcBonuses();
   renderAll();
   renderCurrentTab();
+
+  // Show name screen for new players
+  var nameScreen = document.getElementById("nameScreen");
+  if (!gs.producerName) {
+    nameScreen.classList.remove("hidden");
+    initNameScreen();
+  } else {
+    nameScreen.classList.add("hidden");
+  }
 
   // ── Event bindings ──
   document.getElementById("sceneContainer").addEventListener("click", onCharacterClick);
@@ -352,6 +367,54 @@ function unlockSystem(sysId) {
   if (!sys || gs.fame < sys.condition.fame) return;
   gs.unlockedSystems.push(sysId);
   renderCurrentTab();
+  saveGame();
+}
+
+// ── Name input screen ────────────────────────────────────────────────────────
+function initNameScreen() {
+  var input = document.getElementById("nameInput");
+  var btn = document.getElementById("nameStartBtn");
+  var hint = document.getElementById("nameHint");
+
+  input.addEventListener("input", function() {
+    var val = input.value.trim();
+    // Strip invalid characters as they type
+    input.value = input.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]/g, "");
+    val = input.value.trim();
+
+    if (val.length === 0) {
+      hint.textContent = "";
+      btn.disabled = true;
+    } else if (val.length < CONFIG.NAME_MIN_LENGTH) {
+      hint.textContent = "최소 " + CONFIG.NAME_MIN_LENGTH + "자 이상";
+      btn.disabled = true;
+    } else if (!isValidName(val)) {
+      hint.textContent = "한글, 영문, 숫자만 가능";
+      btn.disabled = true;
+    } else {
+      hint.textContent = "";
+      btn.disabled = false;
+    }
+  });
+
+  btn.addEventListener("click", submitName);
+  input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && !btn.disabled) {
+      submitName();
+    }
+  });
+
+  input.focus();
+}
+
+function submitName() {
+  var input = document.getElementById("nameInput");
+  var name = input.value.trim();
+  if (!isValidName(name)) return;
+
+  gs.producerName = name;
+  document.getElementById("nameScreen").classList.add("hidden");
+  document.getElementById("producerName").textContent = name;
   saveGame();
 }
 
