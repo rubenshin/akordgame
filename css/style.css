@@ -956,3 +956,113 @@ body {
     padding: 4px 10px;
   }
 }
+
+/* ── Name Input Screen ── */
+.name-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  background: linear-gradient(180deg, #0e0a1a 0%, #161028 25%, #1f1638 55%, #2a1d48 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.name-screen.hidden {
+  display: none;
+}
+
+.name-screen-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 80%;
+  max-width: 300px;
+}
+
+.name-logo {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #a78bca;
+  text-shadow: 0 0 20px rgba(167, 139, 202, 0.4), 0 0 40px rgba(167, 139, 202, 0.15);
+}
+
+.name-subtitle {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  color: #5a4a77;
+  margin-bottom: 24px;
+}
+
+.name-spacer {
+  height: 20px;
+}
+
+.name-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #7a6499;
+}
+
+.name-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(167, 139, 202, 0.3);
+  border-radius: 10px;
+  color: #e8dff4;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.08em;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.name-input::placeholder {
+  color: #4a3a6a;
+  font-weight: 400;
+}
+
+.name-input:focus {
+  border-color: rgba(167, 139, 202, 0.6);
+}
+
+.name-hint {
+  font-size: 10px;
+  color: #e898bf;
+  min-height: 14px;
+}
+
+.name-start-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 8px;
+  background: linear-gradient(135deg, rgba(167, 139, 202, 0.3), rgba(167, 139, 202, 0.15));
+  border: 1px solid rgba(167, 139, 202, 0.4);
+  border-radius: 12px;
+  color: #c4b0e0;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.name-start-btn:active {
+  background: rgba(167, 139, 202, 0.35);
+}
+
+.name-start-btn:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+}
