@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
   recalcBonuses();
   renderAll();
+  renderStage();
   renderCurrentTab();
 
   // Show name screen for new players
@@ -357,7 +358,38 @@ function releaseTrack(track) {
 
   renderAll();
   renderCurrentTab();
+  checkStageAdvance();
   saveGame();
+}
+
+// ── Stage advancement ───────────────────────────────────────────────────────
+// Call this whenever gs.fame increases. Walks STAGES and promotes the
+// player one step at a time with a staggered delay so successive
+// advances can each play their own animation.
+function checkStageAdvance() {
+  // Highest stage the player qualifies for right now
+  var target = gs.currentStage;
+  for (var i = 0; i < STAGES.length; i++) {
+    if (gs.fame >= STAGES[i].fameReq) {
+      target = STAGES[i].id;
+    }
+  }
+
+  if (target <= gs.currentStage) return;
+
+  // Stagger promotions so each transition has time to animate
+  var delay = 0;
+  var stepDelay = 3200; // slightly longer than full animation cycle
+  for (var next = gs.currentStage + 1; next <= target; next++) {
+    (function(stageId, d) {
+      setTimeout(function() {
+        gs.currentStage = stageId;
+        playStageAdvanceAnimation(stageId);
+        saveGame();
+      }, d);
+    })(next, delay);
+    delay += stepDelay;
+  }
 }
 
 // ── Studio upgrades ───────────────────────────────────────────────────────────

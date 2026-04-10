@@ -27,6 +27,59 @@ const CONFIG = {
   NAME_FREE_CHANGES: 1,
 };
 
+// ── Stage Progression ─────────────────────────────────────────────────────
+// Career stages that evolve visually as Fame grows.
+// Palettes: restrained, album-cover aesthetic. Only the bottom of each
+// gradient hints at the stage's signature hue — keeps UI text readable
+// and lets bottom panel's dark overlay sit cleanly on top.
+const STAGES = [
+  {
+    id: 1,
+    name: "방구석",
+    title: "BEDROOM PRODUCER",
+    fameReq: 0,
+    icon: "🎧",
+    accent: "#a78bca",
+    gradient: "linear-gradient(180deg, #0e0a1a 0%, #161028 30%, #1f1638 65%, #2a1d48 100%)",
+  },
+  {
+    id: 2,
+    name: "작업실",
+    title: "HOME STUDIO ARTIST",
+    fameReq: 50,
+    icon: "🖥️",
+    accent: "#8ab4d8",
+    gradient: "linear-gradient(180deg, #0a111c 0%, #0f1c2b 30%, #162e42 65%, #1f4a5e 100%)",
+  },
+  {
+    id: 3,
+    name: "스튜디오",
+    title: "PRO STUDIO PRODUCER",
+    fameReq: 200,
+    icon: "🎙️",
+    accent: "#c89070",
+    gradient: "linear-gradient(180deg, #120c08 0%, #1e140c 30%, #3a2416 65%, #6b3820 100%)",
+  },
+  {
+    id: 4,
+    name: "레이블",
+    title: "LABEL EXECUTIVE",
+    fameReq: 500,
+    icon: "🏢",
+    accent: "#e0c48a",
+    gradient: "linear-gradient(180deg, #130e0a 0%, #20180f 30%, #3e2d1b 65%, #78552e 100%)",
+  },
+  {
+    id: 5,
+    name: "탑 프로듀서",
+    title: "LEGENDARY PRODUCER",
+    fameReq: 2000,
+    icon: "👑",
+    accent: "#d4b05a",
+    gradient: "linear-gradient(180deg, #070707 0%, #12100a 30%, #2a2315 65%, #5a4720 100%)",
+  },
+];
+
 const SHOP_ITEMS = [
   { id: "headphones",    name: "모니터 헤드폰",      icon: "🎧", desc: "트랙 제작 시 Skill +1 추가", price: 10000,      effect: { skillPerTrack: 1 } },
   { id: "midi",          name: "미디 키보드",         icon: "🎹", desc: "트랙 퀄리티 +1등급",     price: 20000,      effect: { trackBonus: 1 } },

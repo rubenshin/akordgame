@@ -37,10 +37,22 @@ body {
   width: 100%;
   max-width: 430px;
   height: 100dvh;
-  background: linear-gradient(180deg, #0e0a1a 0%, #161028 25%, #1f1638 55%, #2a1d48 100%);
+  background: linear-gradient(180deg, #0e0a1a 0%, #161028 30%, #1f1638 65%, #2a1d48 100%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* Stage transition overlay — crossfades to new gradient, then .game bg is swapped.
+   Dedicated layer so it doesn't interfere with absolutely-positioned children. */
+.stage-bg-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--stage-next-bg, transparent);
+  opacity: var(--stage-fade, 0);
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* ── Header ── */
@@ -1248,4 +1260,134 @@ body {
 .modal-btn-confirm:disabled {
   opacity: 0.3;
   pointer-events: none;
+}
+
+/* ── Stage Badge ── */
+/* Badge gets an accent color from the current stage via --stage-accent.
+   Text + icon inherit that color. Restrained, album-cover-appropriate. */
+.stage-badge {
+  --stage-accent: #a78bca;
+  color: var(--stage-accent);
+  background: rgba(255, 255, 255, 0.035);
+  border-color: color-mix(in srgb, var(--stage-accent) 28%, transparent);
+  transition: color 0.9s ease, border-color 0.9s ease, box-shadow 0.4s ease, background 0.9s ease;
+  gap: 6px;
+}
+
+.stage-badge-icon {
+  font-size: 11px;
+  line-height: 1;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.stage-badge-text {
+  line-height: 1;
+}
+
+/* Header producer-title also shifts to accent on stage change */
+.producer-title {
+  transition: color 0.9s ease;
+}
+
+/* Stage advance pulse — runs for ~2s via .stage-advancing class */
+.stage-badge.stage-advancing {
+  animation: stageBadgePulse 1.8s ease-out 1;
+}
+
+@keyframes stageBadgePulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--stage-accent) 50%, transparent),
+                0 0 0 0 color-mix(in srgb, var(--stage-accent) 30%, transparent);
+    background: color-mix(in srgb, var(--stage-accent) 22%, transparent);
+    transform: scale(1);
+  }
+  30% {
+    box-shadow: 0 0 20px 2px color-mix(in srgb, var(--stage-accent) 55%, transparent),
+                0 0 40px 8px color-mix(in srgb, var(--stage-accent) 25%, transparent);
+    background: color-mix(in srgb, var(--stage-accent) 28%, transparent);
+    transform: scale(1.06);
+  }
+  70% {
+    box-shadow: 0 0 14px 1px color-mix(in srgb, var(--stage-accent) 40%, transparent),
+                0 0 30px 6px color-mix(in srgb, var(--stage-accent) 15%, transparent);
+    transform: scale(1.02);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent;
+    background: rgba(255, 255, 255, 0.035);
+    transform: scale(1);
+  }
+}
+
+/* ── Stage Advance Toast (custom, not the regular toast) ── */
+.stage-toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.92);
+  padding: 26px 28px 24px;
+  min-width: 240px;
+  max-width: 82%;
+  text-align: center;
+  background: rgba(10, 7, 16, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--stage-accent, #a78bca) 35%, transparent);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.6),
+              0 0 40px color-mix(in srgb, var(--stage-accent, #a78bca) 22%, transparent);
+  z-index: 250;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.stage-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.stage-toast-kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: color-mix(in srgb, var(--stage-accent, #a78bca) 75%, #ffffff 25%);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.stage-toast-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f5f0ff;
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+.stage-toast-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--stage-accent, #a78bca) 80%, #ffffff 20%);
+  text-transform: uppercase;
+}
+
+.stage-toast-icon {
+  font-size: 38px;
+  line-height: 1;
+  margin: 0 auto 12px;
+  display: block;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--stage-accent, #a78bca) 55%, transparent));
+}
+
+.stage-toast-divider {
+  width: 28px;
+  height: 1px;
+  background: color-mix(in srgb, var(--stage-accent, #a78bca) 50%, transparent);
+  margin: 10px auto 10px;
 }

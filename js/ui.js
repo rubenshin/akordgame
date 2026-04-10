@@ -247,3 +247,105 @@ function renderAll() {
     document.getElementById("producerName").textContent = gs.producerName;
   }
 }
+
+// ── Stage rendering ─────────────────────────────────────────────────────────
+// Applies the visual theme for gs.currentStage instantly — no animation.
+// Used on game load to restore the saved stage without a fade effect.
+function renderStage() {
+  var stage = STAGES.find(function(s) { return s.id === gs.currentStage; }) || STAGES[0];
+
+  var game = document.getElementById("game");
+  game.style.background = stage.gradient;
+
+  // Header
+  document.getElementById("producerTitle").textContent = stage.title;
+
+  var badge = document.getElementById("stageBadge");
+  badge.style.setProperty("--stage-accent", stage.accent);
+
+  document.getElementById("stageBadgeText").textContent =
+    "STAGE " + stage.id + " · " + stage.name;
+
+  var iconEl = document.getElementById("stageBadgeIcon");
+  if (iconEl) iconEl.textContent = stage.icon;
+}
+
+// ── Stage advance animation ─────────────────────────────────────────────────
+// Crossfades the background gradient, pulses the badge, and shows a
+// restrained modal-toast. Called from checkStageAdvance() in main.js
+// when the player levels up.
+function playStageAdvanceAnimation(newStageId) {
+  var stage = STAGES.find(function(s) { return s.id === newStageId; });
+  if (!stage) return;
+
+  var game = document.getElementById("game");
+  var layer = document.getElementById("stageBgLayer");
+
+  // 1) Crossfade background via dedicated overlay layer
+  layer.style.setProperty("--stage-next-bg", stage.gradient);
+  // Force reflow so the transition actually runs from 0 → 1
+  // eslint-disable-next-line no-unused-expressions
+  layer.offsetHeight;
+  layer.style.setProperty("--stage-fade", "1");
+
+  // 2) After the crossfade, swap the real .game background and reset the overlay
+  setTimeout(function() {
+    game.style.background = stage.gradient;
+    layer.style.setProperty("--stage-fade", "0");
+  }, 1200);
+
+  // 3) Update header immediately (text fades via CSS transition on .producer-title)
+  document.getElementById("producerTitle").textContent = stage.title;
+  document.getElementById("producerTitle").style.color = stage.accent;
+
+  var badge = document.getElementById("stageBadge");
+  badge.style.setProperty("--stage-accent", stage.accent);
+  document.getElementById("stageBadgeText").textContent =
+    "STAGE " + stage.id + " · " + stage.name;
+
+  var iconEl = document.getElementById("stageBadgeIcon");
+  if (iconEl) iconEl.textContent = stage.icon;
+
+  // 4) Pulse the badge
+  badge.classList.remove("stage-advancing");
+  // Force reflow so re-adding the class restarts the animation
+  // eslint-disable-next-line no-unused-expressions
+  badge.offsetWidth;
+  badge.classList.add("stage-advancing");
+  setTimeout(function() {
+    badge.classList.remove("stage-advancing");
+  }, 1900);
+
+  // 5) Show restrained stage-toast (editorial style)
+  showStageToast(stage);
+}
+
+// ── Stage toast (custom, separate from showToast) ───────────────────────────
+function showStageToast(stage) {
+  var existing = document.querySelector(".stage-toast");
+  if (existing) existing.parentNode.removeChild(existing);
+
+  var toast = document.createElement("div");
+  toast.className = "stage-toast";
+  toast.style.setProperty("--stage-accent", stage.accent);
+
+  toast.innerHTML =
+    '<div class="stage-toast-icon">' + stage.icon + '</div>' +
+    '<div class="stage-toast-kicker">New Era · Stage ' + stage.id + '</div>' +
+    '<div class="stage-toast-name">' + stage.name + '</div>' +
+    '<div class="stage-toast-divider"></div>' +
+    '<div class="stage-toast-title">' + stage.title + '</div>';
+
+  document.getElementById("game").appendChild(toast);
+
+  requestAnimationFrame(function() {
+    toast.classList.add("visible");
+  });
+
+  setTimeout(function() {
+    toast.classList.remove("visible");
+    setTimeout(function() {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 500);
+  }, 2800);
+}

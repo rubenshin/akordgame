@@ -4,6 +4,7 @@ function createDefaultState() {
   return {
     producerName: "",
     nameChangeCount: 0,
+    currentStage: 1,
     money: 0,
     fame: 0,
     skill: 0,
