@@ -588,3 +588,108 @@ function showToast(msg, isError) {
     }, 400);
   }, 2500);
 }
+
+// ── Album grade computation ─────────────────────────────────────────────────
+// Pure function — takes an array of track objects (must have `type`)
+// and returns { grade, dom, distinct, n, typeCounts }.
+// Grade rules are defined in the album system spec.
+function computeAlbumGrade(tracks) {
+  var n = tracks.length;
+  if (n < CONFIG.ALBUM_MIN_TRACKS || n > CONFIG.ALBUM_MAX_TRACKS) {
+    return { grade: null, dom: 0, distinct: 0, n: n, typeCounts: {} };
+  }
+
+  // Count tracks per type
+  var counts = {};
+  tracks.forEach(function(t) {
+    counts[t.type] = (counts[t.type] || 0) + 1;
+  });
+
+  var types = Object.keys(counts);
+  var distinct = types.length;
+  var dom = 0;
+  types.forEach(function(k) { if (counts[k] > dom) dom = counts[k]; });
+
+  // 1) Easter-egg / legendary: all tracks single type
+  if (dom === n) {
+    if (n === 10) return { grade: "SSS", dom: dom, distinct: distinct, n: n, typeCounts: counts };
+    if (n === 9)  return { grade: "S",   dom: dom, distinct: distinct, n: n, typeCounts: counts };
+    if (n === 8)  return { grade: "A+",  dom: dom, distinct: distinct, n: n, typeCounts: counts };
+    if (n >= 6)   return { grade: "A",   dom: dom, distinct: distinct, n: n, typeCounts: counts };
+    // n === 5
+    return { grade: "B+", dom: dom, distinct: distinct, n: n, typeCounts: counts };
+  }
+
+  // 2) Diversity cap: n>=6 with 3+ distinct types → max B
+  if (n >= 6 && distinct >= 3) {
+    return { grade: "B", dom: dom, distinct: distinct, n: n, typeCounts: counts };
+  }
+
+  // 3) Standard ratio-based grades
+  var grade;
+  if (dom >= n - 1) {
+    grade = "B+";
+  } else if (dom >= n - 2) {
+    grade = "B";
+  } else if (dom >= Math.ceil(n / 2)) {
+    grade = "C";
+  } else {
+    grade = "E";
+  }
+
+  return { grade: grade, dom: dom, distinct: distinct, n: n, typeCounts: counts };
+}
+
+// ── Create and release an album ─────────────────────────────────────────────
+// Given selected track IDs, bundles them into an album, marks them as
+// albumReleased, computes the grade, grants rewards, and stores the album.
+function createAlbum(trackIds) {
+  var selected = gs.tracks.filter(function(t) {
+    return trackIds.indexOf(t.id) !== -1 && !t.released && !t.albumReleased;
+  });
+
+  if (selected.length < CONFIG.ALBUM_MIN_TRACKS || selected.length > CONFIG.ALBUM_MAX_TRACKS) {
+    showToast("앨범은 " + CONFIG.ALBUM_MIN_TRACKS + "~" + CONFIG.ALBUM_MAX_TRACKS + "곡이어야 합니다", true);
+    return null;
+  }
+
+  var result = computeAlbumGrade(selected);
+  var gradeInfo = ALBUM_GRADES[result.grade];
+  if (!gradeInfo) return null;
+
+  var moneyGain = CONFIG.ALBUM_BASE_MONEY * gradeInfo.moneyMult * result.n * gs.allMultiplier;
+  var fameGain = gradeInfo.fameGain;
+
+  // Generate album name from the existing name pool
+  var adj  = TRACK_NAMES.adjectives[Math.floor(Math.random() * TRACK_NAMES.adjectives.length)];
+  var noun = TRACK_NAMES.nouns[Math.floor(Math.random() * TRACK_NAMES.nouns.length)];
+
+  var album = {
+    id: gs.nextAlbumId++,
+    name: adj + " " + noun,
+    trackIds: selected.map(function(t) { return t.id; }),
+    trackCount: result.n,
+    dom: result.dom,
+    distinct: result.distinct,
+    grade: result.grade,
+    moneyGain: moneyGain,
+    fameGain: fameGain,
+    createdAt: Date.now(),
+  };
+
+  // Mark selected tracks as album-released
+  selected.forEach(function(t) { t.albumReleased = true; });
+
+  // Apply rewards
+  gs.money += moneyGain;
+  gs.fame  += fameGain;
+  gs.albums.push(album);
+
+  showToast("💿 [" + album.grade + "] " + album.name + " 발매! +" + formatMoney(moneyGain) + ", FAME +" + fameGain);
+
+  renderAll();
+  renderCurrentTab();
+  checkStageAdvance();
+  saveGame();
+  return album;
+}
