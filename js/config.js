@@ -25,6 +25,10 @@ const CONFIG = {
   NAME_MIN_LENGTH: 2,
   NAME_MAX_LENGTH: 8,
   NAME_FREE_CHANGES: 1,
+  ALBUM_UNLOCK_FAME: 30,
+  ALBUM_MIN_TRACKS: 5,
+  ALBUM_MAX_TRACKS: 10,
+  ALBUM_BASE_MONEY: 10000,
 };
 
 // ── Stage Progression ─────────────────────────────────────────────────────
@@ -79,6 +83,39 @@ const STAGES = [
     gradient: "linear-gradient(180deg, #070707 0%, #12100a 30%, #2a2315 65%, #5a4720 100%)",
   },
 ];
+
+// ── Album System ──────────────────────────────────────────────────────────
+const TRACK_TYPES = [
+  { id: "hiphop",     name: "HIP-HOP",    color: "#e898bf" },
+  { id: "rnb",        name: "R&B",        color: "#a78bca" },
+  { id: "pop",        name: "POP",        color: "#f0a030" },
+  { id: "electronic", name: "ELECTRONIC", color: "#8ac4e8" },
+];
+
+// Maps existing flavor genres → 4 mechanic types
+const GENRE_TO_TYPE = {
+  "Hip-hop":  "hiphop",
+  "Trap":     "hiphop",
+  "Funk":     "hiphop",
+  "R&B":      "rnb",
+  "Soul":     "rnb",
+  "Neo-Soul": "rnb",
+  "Jazz":     "rnb",
+  "Pop":      "pop",
+  "Lo-fi":    "electronic",
+  "Ambient":  "electronic",
+};
+
+const ALBUM_GRADES = {
+  SSS:  { label: "SSS", moneyMult: 50,  fameGain: 2000 },
+  S:    { label: "S",   moneyMult: 20,  fameGain: 600 },
+  "A+": { label: "A+",  moneyMult: 10,  fameGain: 300 },
+  A:    { label: "A",   moneyMult: 6,   fameGain: 180 },
+  "B+": { label: "B+",  moneyMult: 4,   fameGain: 100 },
+  B:    { label: "B",   moneyMult: 2.5, fameGain: 60 },
+  C:    { label: "C",   moneyMult: 1,   fameGain: 25 },
+  E:    { label: "E",   moneyMult: 0.5, fameGain: 10 },
+};
 
 const SHOP_ITEMS = [
   { id: "headphones",    name: "모니터 헤드폰",      icon: "🎧", desc: "트랙 제작 시 Skill +1 추가", price: 10000,      effect: { skillPerTrack: 1 } },

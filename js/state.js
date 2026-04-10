@@ -16,6 +16,8 @@ function createDefaultState() {
     unlockedSystems: [],
     tracks: [],
     nextTrackId: 1,
+    albums: [],
+    nextAlbumId: 1,
     // Computed bonuses (recalculated via recalcBonuses)
     clickMoney: CONFIG.BASE_CLICK_MONEY,
     vibePerClick: CONFIG.VIBE_PER_CLICK,
@@ -125,6 +127,17 @@ function loadGame() {
         gs[key] = saved[key];
       }
     });
+    // Migrate existing tracks to have `type` and `albumReleased` fields
+    if (gs.tracks && gs.tracks.length > 0) {
+      gs.tracks.forEach(function(t) {
+        if (!t.type) {
+          t.type = GENRE_TO_TYPE[t.genre] || "electronic";
+        }
+        if (t.albumReleased === undefined) {
+          t.albumReleased = false;
+        }
+      });
+    }
     recalcBonuses();
     return true;
   } catch (e) {

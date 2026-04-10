@@ -276,8 +276,10 @@ function makeTrack() {
     id: gs.nextTrackId++,
     name: name,
     genre: genre,
+    type: GENRE_TO_TYPE[genre] || "electronic",
     quality: quality,
     released: false,
+    albumReleased: false,
   };
 
   // Deduct track cost
