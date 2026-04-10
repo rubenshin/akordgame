@@ -65,6 +65,16 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   });
 
+  // Album modal
+  document.getElementById("albumCancelBtn").addEventListener("click", closeAlbumModal);
+  document.getElementById("albumConfirmBtn").addEventListener("click", confirmAlbumCreation);
+  document.getElementById("albumTrackList").addEventListener("click", function(e) {
+    var row = e.target.closest("[data-album-track]");
+    if (row) {
+      toggleAlbumTrackSelection(parseInt(row.dataset.albumTrack, 10));
+    }
+  });
+
   // ── Intervals ──
   setInterval(idleTick, CONFIG.IDLE_INTERVAL);
   setInterval(saveGame, CONFIG.AUTO_SAVE_INTERVAL);
@@ -177,6 +187,21 @@ function renderCurrentTab() {
 
 // ── Delegated panel click handler ────────────────────────────────────────────
 function onPanelClick(e) {
+  // Tracks/Albums sub-toggle
+  var subBtn = e.target.closest("[data-tracks-sub]");
+  if (subBtn) {
+    if (subBtn.classList.contains("locked")) return;
+    tracksSubView = subBtn.dataset.tracksSub;
+    renderCurrentTab();
+    return;
+  }
+
+  // New album button
+  if (e.target.closest("#newAlbumBtn")) {
+    openAlbumModal();
+    return;
+  }
+
   // Make track button
   if (e.target.closest("#makeTrackBtn")) {
     makeTrack();
@@ -692,4 +717,13 @@ function createAlbum(trackIds) {
   checkStageAdvance();
   saveGame();
   return album;
+}
+
+// ── Album creation confirmation ─────────────────────────────────────────────
+function confirmAlbumCreation() {
+  if (albumModalSelection.length < CONFIG.ALBUM_MIN_TRACKS) return;
+  var album = createAlbum(albumModalSelection.slice());
+  if (album) {
+    closeAlbumModal();
+  }
 }

@@ -290,6 +290,121 @@ function renderAlbumViewHtml() {
   return html;
 }
 
+// ── Album Modal ─────────────────────────────────────────────────────────────
+// In-memory selection state (not persisted)
+var albumModalSelection = [];
+
+function openAlbumModal() {
+  var modal = document.getElementById("albumModal");
+  var listEl = document.getElementById("albumTrackList");
+  albumModalSelection = [];
+
+  var available = gs.tracks.filter(function(t) { return !t.released && !t.albumReleased; });
+  if (available.length < CONFIG.ALBUM_MIN_TRACKS) {
+    showToast("미발매 트랙이 " + CONFIG.ALBUM_MIN_TRACKS + "곡 이상 필요합니다", true);
+    return;
+  }
+
+  var html = '';
+  available.slice().reverse().forEach(function(t) {
+    var typeInfo = TRACK_TYPES.find(function(tt) { return tt.id === t.type; });
+    var typeName = typeInfo ? typeInfo.name : "";
+    var qlabel = getTrackQualityLabel(t.quality);
+    html += '<div class="album-track-row" data-album-track="' + t.id + '">';
+    html += '  <div class="album-track-check"></div>';
+    html += '  <div class="album-track-info">';
+    html += '    <div class="album-track-name">' + t.name + '<span class="type-chip t-' + t.type + '">' + typeName + '</span></div>';
+    html += '    <div class="album-track-meta">' + t.genre + ' · 퀄리티 ' + qlabel + '</div>';
+    html += '  </div>';
+    html += '</div>';
+  });
+
+  listEl.innerHTML = html;
+  updateAlbumModalSummary();
+  modal.classList.remove("hidden");
+}
+
+function closeAlbumModal() {
+  document.getElementById("albumModal").classList.add("hidden");
+  albumModalSelection = [];
+}
+
+function toggleAlbumTrackSelection(trackId) {
+  var idx = albumModalSelection.indexOf(trackId);
+  if (idx !== -1) {
+    albumModalSelection.splice(idx, 1);
+  } else {
+    if (albumModalSelection.length >= CONFIG.ALBUM_MAX_TRACKS) {
+      showToast("최대 " + CONFIG.ALBUM_MAX_TRACKS + "곡까지 선택 가능", true);
+      return;
+    }
+    albumModalSelection.push(trackId);
+  }
+
+  // Toggle visual state
+  var row = document.querySelector('[data-album-track="' + trackId + '"]');
+  if (row) {
+    if (albumModalSelection.indexOf(trackId) !== -1) {
+      row.classList.add("selected");
+      row.querySelector(".album-track-check").textContent = "✓";
+    } else {
+      row.classList.remove("selected");
+      row.querySelector(".album-track-check").textContent = "";
+    }
+  }
+
+  updateAlbumModalSummary();
+}
+
+function updateAlbumModalSummary() {
+  var countEl = document.getElementById("albumSummaryCount");
+  var gradeEl = document.getElementById("albumSummaryGrade");
+  var barEl = document.getElementById("albumSummaryBar");
+  var confirmBtn = document.getElementById("albumConfirmBtn");
+
+  var n = albumModalSelection.length;
+  countEl.textContent = n + " / " + CONFIG.ALBUM_MAX_TRACKS;
+
+  if (n < CONFIG.ALBUM_MIN_TRACKS) {
+    gradeEl.textContent = "—";
+    gradeEl.style.color = "#5a4a77";
+    confirmBtn.disabled = true;
+    barEl.innerHTML = '';
+    return;
+  }
+
+  var selectedTracks = gs.tracks.filter(function(t) {
+    return albumModalSelection.indexOf(t.id) !== -1;
+  });
+  var result = computeAlbumGrade(selectedTracks);
+  gradeEl.textContent = result.grade || "—";
+
+  var gradeColors = {
+    "SSS": "#f0dda0",
+    "S":   "#f0a030",
+    "A+":  "#e898bf",
+    "A":   "#e898bf",
+    "B+":  "#a8e88a",
+    "B":   "#8ac4e8",
+    "C":   "#a78bca",
+    "E":   "#888",
+  };
+  gradeEl.style.color = gradeColors[result.grade] || "#e8dff4";
+
+  // Build bar segments for each type
+  var barHtml = '';
+  TRACK_TYPES.forEach(function(tt) {
+    var count = result.typeCounts[tt.id] || 0;
+    if (count > 0) {
+      var pct = (count / n) * 100;
+      barHtml += '<span class="album-bar-' + tt.id + '" style="width:' + pct + '%"></span>';
+    }
+  });
+  barEl.innerHTML = barHtml;
+
+  confirmBtn.disabled = false;
+}
+
 // ── Render all top-level stats ───────────────────────────────────────────────
 function renderAll() {
   renderMoney();
