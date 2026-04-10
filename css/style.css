@@ -1560,6 +1560,17 @@ body {
   margin-left: 6px;
 }
 
+.album-types {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.album-types .type-chip {
+  margin-left: 0;
+}
+
 /* ── Album Creation Modal ── */
 .modal-box-wide {
   max-width: 360px;

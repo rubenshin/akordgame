@@ -240,13 +240,11 @@ function renderTrackListHtml() {
     var sorted = visibleTracks.slice().reverse();
     sorted.forEach(function(track) {
       var qlabel = getTrackQualityLabel(track.quality);
-      var typeInfo = TRACK_TYPES.find(function(tt) { return tt.id === track.type; });
-      var typeName = typeInfo ? typeInfo.name : "";
 
       html += '<div class="track-item" data-track="' + track.id + '">';
       html += '  <div class="track-info">';
-      html += '    <div class="track-name">' + track.name + '<span class="type-chip t-' + track.type + '">' + typeName + '</span></div>';
-      html += '    <div class="track-meta">' + track.genre + ' · 퀄리티 <span class="q-label q-' + qlabel + '">' + qlabel + '</span></div>';
+      html += '    <div class="track-name">' + track.name + '</div>';
+      html += '    <div class="track-meta">퀄리티 <span class="q-label q-' + qlabel + '">' + qlabel + '</span></div>';
       html += '  </div>';
       html += '  <div class="track-actions">';
       html += '    <span class="track-action-btn enhance-btn">강화(' + gs.enhanceCost + 'SP)</span>';
@@ -277,11 +275,26 @@ function renderAlbumViewHtml() {
     var sorted = gs.albums.slice().reverse();
     sorted.forEach(function(alb) {
       var gradeClass = "g-" + alb.grade.replace("+", "plus");
+
+      // Build type breakdown (revealed after release)
+      var typeBreakdown = '';
+      if (alb.typeCounts) {
+        TRACK_TYPES.forEach(function(tt) {
+          var c = alb.typeCounts[tt.id] || 0;
+          if (c > 0) {
+            typeBreakdown += '<span class="type-chip t-' + tt.id + '">' + tt.name + ' ' + c + '</span>';
+          }
+        });
+      }
+
       html += '<div class="album-card">';
       html += '  <div class="album-grade-badge ' + gradeClass + '">' + alb.grade + '</div>';
       html += '  <div class="album-info">';
       html += '    <div class="album-name">' + alb.name + '</div>';
       html += '    <div class="album-meta">' + alb.trackCount + '곡<span class="album-rewards">+' + formatMoney(alb.moneyGain) + ' · FAME +' + alb.fameGain + '</span></div>';
+      if (typeBreakdown) {
+        html += '    <div class="album-types">' + typeBreakdown + '</div>';
+      }
       html += '  </div>';
       html += '</div>';
     });
@@ -307,14 +320,12 @@ function openAlbumModal() {
 
   var html = '';
   available.slice().reverse().forEach(function(t) {
-    var typeInfo = TRACK_TYPES.find(function(tt) { return tt.id === t.type; });
-    var typeName = typeInfo ? typeInfo.name : "";
     var qlabel = getTrackQualityLabel(t.quality);
     html += '<div class="album-track-row" data-album-track="' + t.id + '">';
     html += '  <div class="album-track-check"></div>';
     html += '  <div class="album-track-info">';
-    html += '    <div class="album-track-name">' + t.name + '<span class="type-chip t-' + t.type + '">' + typeName + '</span></div>';
-    html += '    <div class="album-track-meta">' + t.genre + ' · 퀄리티 ' + qlabel + '</div>';
+    html += '    <div class="album-track-name">' + t.name + '</div>';
+    html += '    <div class="album-track-meta">퀄리티 ' + qlabel + '</div>';
     html += '  </div>';
     html += '</div>';
   });
@@ -365,44 +376,17 @@ function updateAlbumModalSummary() {
   var n = albumModalSelection.length;
   countEl.textContent = n + " / " + CONFIG.ALBUM_MAX_TRACKS;
 
+  // Hide grade preview & type bar — player discovers type after release
   if (n < CONFIG.ALBUM_MIN_TRACKS) {
-    gradeEl.textContent = "—";
-    gradeEl.style.color = "#5a4a77";
+    gradeEl.textContent = "???";
+    gradeEl.style.color = "#3a2e55";
     confirmBtn.disabled = true;
-    barEl.innerHTML = '';
-    return;
+  } else {
+    gradeEl.textContent = "???";
+    gradeEl.style.color = "#7a6499";
+    confirmBtn.disabled = false;
   }
-
-  var selectedTracks = gs.tracks.filter(function(t) {
-    return albumModalSelection.indexOf(t.id) !== -1;
-  });
-  var result = computeAlbumGrade(selectedTracks);
-  gradeEl.textContent = result.grade || "—";
-
-  var gradeColors = {
-    "SSS": "#f0dda0",
-    "S":   "#f0a030",
-    "A+":  "#e898bf",
-    "A":   "#e898bf",
-    "B+":  "#a8e88a",
-    "B":   "#8ac4e8",
-    "C":   "#a78bca",
-    "E":   "#888",
-  };
-  gradeEl.style.color = gradeColors[result.grade] || "#e8dff4";
-
-  // Build bar segments for each type
-  var barHtml = '';
-  TRACK_TYPES.forEach(function(tt) {
-    var count = result.typeCounts[tt.id] || 0;
-    if (count > 0) {
-      var pct = (count / n) * 100;
-      barHtml += '<span class="album-bar-' + tt.id + '" style="width:' + pct + '%"></span>';
-    }
-  });
-  barEl.innerHTML = barHtml;
-
-  confirmBtn.disabled = false;
+  barEl.innerHTML = '';
 }
 
 // ── Render all top-level stats ───────────────────────────────────────────────

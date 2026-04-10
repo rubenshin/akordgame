@@ -162,3 +162,75 @@ const TRACK_NAMES = {
   nouns: ["감성", "밤", "노을", "기억", "바다", "도시", "꿈", "빛", "그림자", "서울"],
   genres: ["Lo-fi", "R&B", "Hip-hop", "Soul", "Jazz", "Trap", "Ambient", "Pop", "Funk", "Neo-Soul"],
 };
+
+// ── Song Pool (real song titles per type) ───────────────────────────────────
+// Tracks pull from these pools. The type is determined by which pool
+// the song came from — players don't see the type until after album release.
+// Music-literate players will recognize songs and cluster them correctly.
+const SONG_POOL = {
+  hiphop: [
+    // International
+    "N.Y. State of Mind", "Juicy", "99 Problems", "Lose Yourself", "HUMBLE.",
+    "DNA.", "Alright", "Money Trees", "SICKO MODE", "goosebumps",
+    "Stronger", "Jesus Walks", "Power", "God's Plan", "Started From The Bottom",
+    "California Love", "Changes", "Still D.R.E.", "The Next Episode", "Gin and Juice",
+    "In Da Club", "Ms. Jackson", "C.R.E.A.M.", "Mask Off", "No Role Modelz",
+    // Korean
+    "Dali, Van, Picasso", "Nowitzki", "Time Travel", "January", "이사짐센터",
+    "Break", "Fly", "초인", "BAAAM", "Ring My Bell",
+    "The Anecdote", "나를 책임져", "111%", "Monster", "자화상",
+  ],
+  rnb: [
+    // International
+    "Pink + White", "Thinkin Bout You", "Nights", "Self Control", "Chanel",
+    "Best Part", "Get You", "Japanese Denim", "Blessed", "Peaches",
+    "Adorn", "Sure Thing", "Come Through and Chill", "Good Days", "Drew Barrymore",
+    "Location", "Talk", "Focus", "W.A.Y.S.", "Heartbreak Anniversary",
+    "All Mine", "Ex-Factor", "Lady", "On & On", "Pretty Wings",
+    // Korean
+    "Beautiful", "잊어버리지마", "Lay Back", "Oasis", "Hug Me",
+    "Instagram", "Pour Up", "D (half moon)", "어른 아이", "Dayfly",
+    "Make Up", "너를 만나", "비도 오고 그래서", "Don't Know You", "모든 날, 모든 순간",
+  ],
+  pop: [
+    // International
+    "Blinding Lights", "Save Your Tears", "Levitating", "Don't Start Now", "As It Was",
+    "Watermelon Sugar", "Anti-Hero", "Cruel Summer", "7 rings", "thank u, next",
+    "Bad Guy", "Happier Than Ever", "drivers license", "good 4 u", "Shape of You",
+    "Rolling in the Deep", "Someone Like You", "Uptown Funk", "24K Magic", "Single Ladies",
+    "Bad Romance", "Shallow", "Firework", "Umbrella", "Diamonds",
+    // Korean
+    "Love Wins All", "Blueming", "밤편지", "Eight", "좋은 날",
+    "Super Shy", "Attention", "Hype Boy", "OMG", "Ditto",
+    "Antifragile", "LOVE DIVE", "Fancy", "Feel Special", "Dynamite",
+    "Spring Day", "Next Level", "Tomboy", "How You Like That", "Psycho",
+  ],
+  electronic: [
+    // International
+    "One More Time", "Around the World", "Get Lucky", "Harder Better Faster Stronger", "Instant Crush",
+    "Strobe", "Ghosts 'n' Stuff", "Clarity", "Summer", "Feel So Close",
+    "Never Be Like You", "Say It", "Kerala", "Migration", "Awake",
+    "Midnight City", "Outro", "Latch", "White Noise", "10%",
+    "Say My Name", "A Moment Apart", "Shelter", "Goodbye To A World", "Avril 14th",
+    // Korean / indie electronic
+    "Everything", "Antifreeze", "로맨티스트", "TOMBOY", "Wi Ing Wi Ing",
+    "Gondry", "Citizen Kane", "60's Cardin", "Pacific", "Paint It Gold",
+    "Disco Elevator", "Tour", "New Day", "와리가리", "기다린 만큼 더",
+  ],
+};
+
+// ── Album Name Pool (aesthetic generated names) ─────────────────────────────
+const ALBUM_NAMES = [
+  // English
+  "Afterglow", "Midnight Traffic", "Low Horizon", "Voyager", "Third Avenue",
+  "Amber Days", "Violet Hour", "Silver Season", "Glass Walls", "Aftertaste",
+  "Blueprint", "Cinema", "Fade to Black", "Late Nights", "Neon Studies",
+  "Polaroid", "Sunlit", "Unknown Caller", "Ocean Mass", "Spring Ephemera",
+  "Parallel", "Overnight", "Slow Motion", "Marlboro Nights", "Eastside",
+  // Korean
+  "새벽 세션", "밤 운전", "오후 5시", "주말의 발견", "무중력",
+  "네온 로드", "여름 감기", "겨울 산책", "가을 외투", "소매자락",
+  "유리창", "파랑새", "공터", "계단", "오후의 빛",
+  "불면", "첫차", "환승", "새벽 두 시", "우산",
+  "서울 시네마", "회현동", "이태원 프리덤", "종로 3가", "한강",
+];

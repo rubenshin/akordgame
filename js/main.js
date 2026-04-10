@@ -286,22 +286,18 @@ function makeTrack() {
     return;
   }
 
-  var adjectives = TRACK_NAMES.adjectives;
-  var nouns      = TRACK_NAMES.nouns;
-  var genres     = TRACK_NAMES.genres;
-
-  var adj   = adjectives[Math.floor(Math.random() * adjectives.length)];
-  var noun  = nouns[Math.floor(Math.random() * nouns.length)];
-  var genre = genres[Math.floor(Math.random() * genres.length)];
-  var name  = adj + " " + noun;
+  // Pick a random type, then a random song from that type's pool
+  var typeIds = Object.keys(SONG_POOL);
+  var typeId  = typeIds[Math.floor(Math.random() * typeIds.length)];
+  var pool    = SONG_POOL[typeId];
+  var name    = pool[Math.floor(Math.random() * pool.length)];
 
   var quality = Math.floor(gs.skill * 0.5) + Math.floor(Math.random() * 10) + gs.baseQuality;
 
   var track = {
     id: gs.nextTrackId++,
     name: name,
-    genre: genre,
-    type: GENRE_TO_TYPE[genre] || "electronic",
+    type: typeId,   // hidden from player until album release
     quality: quality,
     released: false,
     albumReleased: false,
@@ -685,17 +681,17 @@ function createAlbum(trackIds) {
   var moneyGain = CONFIG.ALBUM_BASE_MONEY * gradeInfo.moneyMult * result.n * gs.allMultiplier;
   var fameGain = gradeInfo.fameGain;
 
-  // Generate album name from the existing name pool
-  var adj  = TRACK_NAMES.adjectives[Math.floor(Math.random() * TRACK_NAMES.adjectives.length)];
-  var noun = TRACK_NAMES.nouns[Math.floor(Math.random() * TRACK_NAMES.nouns.length)];
+  // Pick an album name from the aesthetic pool
+  var albumName = ALBUM_NAMES[Math.floor(Math.random() * ALBUM_NAMES.length)];
 
   var album = {
     id: gs.nextAlbumId++,
-    name: adj + " " + noun,
+    name: albumName,
     trackIds: selected.map(function(t) { return t.id; }),
     trackCount: result.n,
     dom: result.dom,
     distinct: result.distinct,
+    typeCounts: result.typeCounts,
     grade: result.grade,
     moneyGain: moneyGain,
     fameGain: fameGain,
