@@ -223,6 +223,26 @@
       </div>
     </div>
   </div>
+
+  <!-- Album Creation Modal -->
+  <div class="modal-overlay hidden" id="albumModal">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-title">새 앨범 제작</div>
+      <div class="album-modal-hint">5~10곡 선택 · 같은 타입을 모을수록 높은 등급</div>
+      <div class="album-modal-list" id="albumTrackList"></div>
+      <div class="album-modal-summary">
+        <div class="album-summary-row">
+          <div class="album-summary-count" id="albumSummaryCount">0 / 10</div>
+          <div class="album-summary-grade" id="albumSummaryGrade">—</div>
+        </div>
+        <div class="album-summary-bar" id="albumSummaryBar"></div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn modal-btn-cancel" id="albumCancelBtn">취소</button>
+        <button class="modal-btn modal-btn-confirm" id="albumConfirmBtn" disabled>발매</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="js/config.js"></script>
