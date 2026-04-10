@@ -1,5 +1,8 @@
 "use strict";
 
+// Sub-state for TRACKS tab (tracks | albums)
+var tracksSubView = "tracks";
+
 // ── Korean money formatter ──────────────────────────────────────────────────
 function formatMoney(n) {
   n = Math.floor(n);
@@ -200,42 +203,91 @@ function renderUpgradeTab() {
 
 function renderTracksTab() {
   var el = document.getElementById("tab-tracks");
-  var html = '';
+  var albumUnlocked = gs.fame >= CONFIG.ALBUM_UNLOCK_FAME;
 
+  var html = '';
+  html += '<div class="tracks-toggle">';
+  html += '  <button class="tracks-toggle-btn' + (tracksSubView === "tracks" ? " active" : "") + '" data-tracks-sub="tracks">트랙</button>';
+  html += '  <button class="tracks-toggle-btn' + (tracksSubView === "albums" ? " active" : "") + (albumUnlocked ? "" : " locked") + '" data-tracks-sub="albums">앨범' + (albumUnlocked ? "" : " 🔒") + '</button>';
+  html += '</div>';
+
+  if (tracksSubView === "albums" && albumUnlocked) {
+    html += renderAlbumViewHtml();
+  } else if (tracksSubView === "albums" && !albumUnlocked) {
+    html += '<div class="albums-locked">앨범 시스템은 Fame ' + CONFIG.ALBUM_UNLOCK_FAME + '에서 해금됩니다.</div>';
+  } else {
+    html += renderTrackListHtml();
+  }
+
+  el.innerHTML = html;
+}
+
+// Extracted original tracks list HTML into its own helper
+function renderTrackListHtml() {
+  var html = '';
   var canAffordTrack = gs.money >= gs.trackCost;
   html += '<div class="tracks-header">';
   html += '  <button class="make-track-btn' + (canAffordTrack ? '' : ' disabled') + '" id="makeTrackBtn">🎵 새 트랙 제작 <span style="font-size:11px;opacity:0.7;">(' + formatMoney(gs.trackCost) + ')</span></button>';
   html += '</div>';
 
-  if (gs.tracks.length === 0) {
-    html += '<div class="tracks-empty">아직 트랙이 없습니다.<br>첫 트랙을 만들어보세요!</div>';
+  // Only show unreleased + not-album-released in main track list
+  var visibleTracks = gs.tracks.filter(function(t) { return !t.released && !t.albumReleased; });
+
+  if (visibleTracks.length === 0) {
+    html += '<div class="tracks-empty">아직 작업 중인 트랙이 없습니다.<br>새 트랙을 만들어보세요!</div>';
   } else {
     html += '<div class="track-list">';
-    // Show newest first
-    var sorted = gs.tracks.slice().reverse();
+    var sorted = visibleTracks.slice().reverse();
     sorted.forEach(function(track) {
       var qlabel = getTrackQualityLabel(track.quality);
-      var released = track.released;
+      var typeInfo = TRACK_TYPES.find(function(tt) { return tt.id === track.type; });
+      var typeName = typeInfo ? typeInfo.name : "";
 
       html += '<div class="track-item" data-track="' + track.id + '">';
       html += '  <div class="track-info">';
-      html += '    <div class="track-name">' + track.name + '</div>';
+      html += '    <div class="track-name">' + track.name + '<span class="type-chip t-' + track.type + '">' + typeName + '</span></div>';
       html += '    <div class="track-meta">' + track.genre + ' · 퀄리티 <span class="q-label q-' + qlabel + '">' + qlabel + '</span></div>';
       html += '  </div>';
       html += '  <div class="track-actions">';
-      if (released) {
-        html += '    <span class="track-released-badge">발매됨</span>';
-      } else {
-        html += '    <span class="track-action-btn enhance-btn">강화(' + gs.enhanceCost + 'SP)</span>';
-        html += '    <span class="track-action-btn release-btn">발매 →</span>';
-      }
+      html += '    <span class="track-action-btn enhance-btn">강화(' + gs.enhanceCost + 'SP)</span>';
+      html += '    <span class="track-action-btn release-btn">발매 →</span>';
       html += '  </div>';
       html += '</div>';
     });
     html += '</div>';
   }
+  return html;
+}
 
-  el.innerHTML = html;
+// Album view HTML
+function renderAlbumViewHtml() {
+  var html = '';
+  var available = gs.tracks.filter(function(t) { return !t.released && !t.albumReleased; });
+  var canMake = available.length >= CONFIG.ALBUM_MIN_TRACKS;
+
+  html += '<div class="album-header">';
+  html += '  <button class="new-album-btn' + (canMake ? '' : ' disabled') + '" id="newAlbumBtn">' +
+          (canMake ? '+ 새 앨범 제작' : '미발매 트랙 5곡 이상 필요') + '</button>';
+  html += '</div>';
+
+  if (gs.albums.length === 0) {
+    html += '<div class="albums-empty">아직 발매한 앨범이 없습니다.<br>트랙을 모아 첫 앨범을 만들어보세요!</div>';
+  } else {
+    html += '<div class="album-list">';
+    var sorted = gs.albums.slice().reverse();
+    sorted.forEach(function(alb) {
+      var gradeClass = "g-" + alb.grade.replace("+", "plus");
+      html += '<div class="album-card">';
+      html += '  <div class="album-grade-badge ' + gradeClass + '">' + alb.grade + '</div>';
+      html += '  <div class="album-info">';
+      html += '    <div class="album-name">' + alb.name + '</div>';
+      html += '    <div class="album-meta">' + alb.trackCount + '곡<span class="album-rewards">+' + formatMoney(alb.moneyGain) + ' · FAME +' + alb.fameGain + '</span></div>';
+      html += '  </div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  return html;
 }
 
 // ── Render all top-level stats ───────────────────────────────────────────────
