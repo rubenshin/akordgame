@@ -442,64 +442,66 @@ const PET_EVOLVE_COSTS = [
 // Pay to instantly create a high-quality track with a featured artist.
 // Cooldown prevents spam. Icon tier (Frank Ocean) lets player pick type.
 
-// Per-artist song pool (real songs the artist was featured on or is known for).
-// Randomly picked on collab to make every collab feel authentic.
+// Songs where the listed artist appeared as a FEATURE/guest on someone
+// else's track. Picked randomly on collab — the track is registered as-is
+// (no extra "(feat. ...)" suffix since the title already implies the collab).
+// Some may be imprecise; feel free to correct.
 const COLLAB_SONG_POOL = {
   beenzino: [
-    "Aqua Man",
-    "Dali, Van, Picasso",
-    "Boogie On & On",
-    "You Ain't Know",
-    "Nowitzki",
+    "Born Hater",          // Epik High ft. Beenzino, Verbal Jint, B.I, Mino, Bobby
+    "Thirsty",             // Jay Park ft. Beenzino
+    "You Know",            // Jay Park ft. Beenzino, Okasian
+    "GGG",                 // Jay Park ft. Beenzino, Dok2
+    "Lesson",              // Epik High ft. Beenzino
   ],
   dean: [
-    "Instagram",
-    "Bonnie & Clyde",
-    "Pour Up",
-    "Come Over",
-    "Dayfly",
+    "Limousine",           // BewhY ft. DEAN
+    "Lonely",               // Jonghyun ft. DEAN
+    "Darling",              // Eric Nam ft. DEAN
+    "bye bye",             // Heize ft. DEAN
+    "Love",                // Zico ft. DEAN
   ],
   dua_lipa: [
-    "One Kiss",
-    "Prisoner",
-    "Sweetest Pie",
-    "Levitating",
-    "Hallucinate",
+    "One Kiss",            // Calvin Harris & Dua Lipa
+    "Prisoner",            // Miley Cyrus ft. Dua Lipa
+    "Sweetest Pie",        // Megan Thee Stallion & Dua Lipa
+    "Un Día (One Day)",    // J Balvin, Bad Bunny, Tainy ft. Dua Lipa
+    "Electricity",         // Silk City ft. Dua Lipa
   ],
   kaytranada: [
-    "10%",
-    "Intimidated",
-    "Freefall",
-    "Lite Spots",
-    "Taste",
+    "You're The One",      // Kaytranada x Syd
+    "Glowed Up",           // Kaytranada ft. Anderson .Paak
+    "Intimidated",         // Kaytranada ft. H.E.R.
+    "Caution",             // Kaytranada ft. GoldLink
+    "10%",                 // Kaytranada ft. Kali Uchis
   ],
   kendrick: [
-    "Bad Blood",
-    "Goosebumps",
-    "All The Stars",
-    "Don't Wanna Know",
-    "Pray For Me",
+    "Bad Blood",           // Taylor Swift ft. Kendrick Lamar
+    "Don't Wanna Know",    // Maroon 5 ft. Kendrick Lamar
+    "Goosebumps",          // Travis Scott ft. Kendrick Lamar
+    "All The Stars",       // Kendrick Lamar & SZA
+    "Love Game",           // Eminem ft. Kendrick Lamar
   ],
   daniel_caesar: [
-    "Peaches",
-    "Best Part",
-    "Love Again",
-    "Get You",
-    "Japanese Denim",
+    "Peaches",             // Justin Bieber ft. Daniel Caesar & Giveon
+    "Open Hands",          // Jamila Woods ft. Daniel Caesar
+    "Don't Forget",        // Mac Ayres ft. Daniel Caesar
+    "Best Part",           // H.E.R. ft. Daniel Caesar
+    "Pure",                // RINI ft. Daniel Caesar
   ],
   the_weeknd: [
-    "Love Me Harder",
-    "Lust for Life",
-    "Pray For Me",
-    "Die For You",
-    "Save Your Tears",
+    "Love Me Harder",      // Ariana Grande ft. The Weeknd
+    "Lust for Life",       // Lana Del Rey ft. The Weeknd
+    "Dark Times",          // Ed Sheeran ft. The Weeknd
+    "Low Life",            // Future ft. The Weeknd
+    "Power Is Power",      // SZA, The Weeknd, Travis Scott
   ],
   frank_ocean: [
-    "No Church in the Wild",
-    "Oceans",
-    "Slide",
-    "Pink Matter",
-    "Pyramids",
+    "No Church in the Wild", // Jay-Z & Kanye West ft. Frank Ocean
+    "Oceans",                // Jay-Z ft. Frank Ocean
+    "Slide",                 // Calvin Harris ft. Frank Ocean, Migos
+    "Sunflower",             // Tyler, The Creator ft. Steve Lacy (+ Frank vibe)
+    "911 / Mr. Lonely",      // Tyler, The Creator ft. Frank Ocean, Steve Lacy
   ],
 };
 

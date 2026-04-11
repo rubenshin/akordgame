@@ -1329,10 +1329,10 @@ function doCollab(artistId, forceType) {
   if (!gs.collabCooldowns) gs.collabCooldowns = {};
   gs.collabCooldowns[artistId] = Date.now() + artist.cooldownMs;
 
-  // Pick song name from artist's own collab song pool
+  // Pick song name from artist's featured-song pool (the title already
+  // implies the collab, so we don't append "(feat. ...)")
   var pool = COLLAB_SONG_POOL[artistId] || SONG_POOL[trackType];
-  var baseName = pool[Math.floor(Math.random() * pool.length)];
-  var trackName = baseName + " (feat. " + artist.name + ")";
+  var trackName = pool[Math.floor(Math.random() * pool.length)];
 
   // Base quality boosted by artist + studio base + minor RNG
   var quality = artist.baseQuality + Math.floor(Math.random() * 10) + gs.baseQuality;
