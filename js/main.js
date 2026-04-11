@@ -782,7 +782,7 @@ function buildEventToast(ev) {
   var parts = [ev.name];
 
   if (e.moneyMult) {
-    var gain = Math.floor(gs.idleMoneyPerMin * e.moneyMult);
+    var gain = Math.floor(eventMoneyBase() * e.moneyMult);
     parts.push("+" + formatMoney(gain));
   }
   if (e.moneyLossPct) {
@@ -847,7 +847,7 @@ function resolveChoiceEvent(accepted) {
   var toastParts = [chosen.toast];
   var e = chosen.effect;
   if (e.moneyMult) {
-    var gain = Math.floor(gs.idleMoneyPerMin * e.moneyMult);
+    var gain = Math.floor(eventMoneyBase() * e.moneyMult);
     toastParts.push("+" + formatMoney(gain));
   }
   if (e.moneyLossPct) {
@@ -861,11 +861,18 @@ function resolveChoiceEvent(accepted) {
   saveGame();
 }
 
+// Base unit for event money rewards — takes whichever is more meaningful.
+// Early game: trackCost dominates (idle income is tiny).
+// Late game: idleMoneyPerMin dominates.
+function eventMoneyBase() {
+  return Math.max(gs.idleMoneyPerMin, gs.trackCost);
+}
+
 // Apply a single event effect object to game state
 function applyEventEffect(effect) {
   if (!effect) return;
   if (effect.moneyMult) {
-    gs.money += gs.idleMoneyPerMin * effect.moneyMult;
+    gs.money += eventMoneyBase() * effect.moneyMult;
   }
   if (effect.moneyLossPct) {
     var loss = Math.max(1000, Math.floor(gs.money * effect.moneyLossPct));
