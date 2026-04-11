@@ -192,37 +192,40 @@ const TRACK_NAMES = {
 // Tracks pull from these pools. The type is determined by which pool
 // the song came from — players don't see the type until after album release.
 // Music-literate players will recognize songs and cluster them correctly.
+// NOTE: Songs by collab artists (Kendrick, Frank Ocean, Weeknd, Daniel Caesar,
+// Dua Lipa, Kaytranada, DEAN, Beenzino) are intentionally excluded here —
+// those are exclusive to the collab system (see COLLAB_SONG_POOL).
 const SONG_POOL = {
   hiphop: [
     // International
-    "N.Y. State of Mind", "Juicy", "99 Problems", "Lose Yourself", "HUMBLE.",
-    "DNA.", "Alright", "Money Trees", "SICKO MODE", "goosebumps",
-    "Stronger", "Jesus Walks", "Power", "God's Plan", "Started From The Bottom",
-    "California Love", "Changes", "Still D.R.E.", "The Next Episode", "Gin and Juice",
-    "In Da Club", "Ms. Jackson", "C.R.E.A.M.", "Mask Off", "No Role Modelz",
-    // Korean
-    "Dali, Van, Picasso", "Nowitzki", "Time Travel", "January", "이사짐센터",
+    "N.Y. State of Mind", "Juicy", "99 Problems", "Lose Yourself",
+    "SICKO MODE", "goosebumps", "Stronger", "Jesus Walks", "Power",
+    "God's Plan", "Started From The Bottom", "California Love", "Changes",
+    "Still D.R.E.", "The Next Episode", "Gin and Juice", "In Da Club",
+    "Ms. Jackson", "C.R.E.A.M.", "Mask Off", "No Role Modelz",
+    // Korean (no Beenzino — collab only)
+    "Dali, Van, Picasso", "Time Travel", "January", "이사짐센터",
     "Break", "Fly", "초인", "BAAAM", "Ring My Bell",
     "The Anecdote", "나를 책임져", "111%", "Monster", "자화상",
   ],
   rnb: [
-    // International
-    "Pink + White", "Thinkin Bout You", "Nights", "Self Control", "Chanel",
-    "Best Part", "Get You", "Japanese Denim", "Blessed", "Peaches",
-    "Adorn", "Sure Thing", "Come Through and Chill", "Good Days", "Drew Barrymore",
-    "Location", "Talk", "Focus", "W.A.Y.S.", "Heartbreak Anniversary",
-    "All Mine", "Ex-Factor", "Lady", "On & On", "Pretty Wings",
-    // Korean
+    // International (no Frank Ocean / Daniel Caesar — collab only)
+    "Peaches", "Adorn", "Sure Thing", "Come Through and Chill", "Good Days",
+    "Drew Barrymore", "Location", "Talk", "Focus", "W.A.Y.S.",
+    "Heartbreak Anniversary", "All Mine", "Ex-Factor", "Lady", "On & On",
+    "Pretty Wings", "Redbone", "Bad Habit", "Snooze", "Leave The Door Open",
+    "Kill Bill", "River", "Smokin Out The Window",
+    // Korean (no DEAN — collab only)
     "Beautiful", "잊어버리지마", "Lay Back", "Oasis", "Hug Me",
-    "Instagram", "Pour Up", "D (half moon)", "어른 아이", "Dayfly",
-    "Make Up", "너를 만나", "비도 오고 그래서", "Don't Know You", "모든 날, 모든 순간",
+    "어른 아이", "Dayfly", "Make Up", "너를 만나", "비도 오고 그래서",
+    "Don't Know You", "모든 날, 모든 순간",
   ],
   pop: [
-    // International
-    "Blinding Lights", "Save Your Tears", "Levitating", "Don't Start Now", "As It Was",
-    "Watermelon Sugar", "Anti-Hero", "Cruel Summer", "7 rings", "thank u, next",
-    "Bad Guy", "Happier Than Ever", "drivers license", "good 4 u", "Shape of You",
-    "Rolling in the Deep", "Someone Like You", "Uptown Funk", "24K Magic", "Single Ladies",
+    // International (no The Weeknd / Dua Lipa — collab only)
+    "As It Was", "Watermelon Sugar", "Anti-Hero", "Cruel Summer",
+    "7 rings", "thank u, next", "Bad Guy", "Happier Than Ever",
+    "drivers license", "good 4 u", "Shape of You", "Rolling in the Deep",
+    "Someone Like You", "Uptown Funk", "24K Magic", "Single Ladies",
     "Bad Romance", "Shallow", "Firework", "Umbrella", "Diamonds",
     // Korean
     "Love Wins All", "Blueming", "밤편지", "Eight", "좋은 날",
@@ -231,11 +234,11 @@ const SONG_POOL = {
     "Spring Day", "Next Level", "Tomboy", "How You Like That", "Psycho",
   ],
   electronic: [
-    // International
-    "One More Time", "Around the World", "Get Lucky", "Harder Better Faster Stronger", "Instant Crush",
-    "Strobe", "Ghosts 'n' Stuff", "Clarity", "Summer", "Feel So Close",
-    "Never Be Like You", "Say It", "Kerala", "Migration", "Awake",
-    "Midnight City", "Outro", "Latch", "White Noise", "10%",
+    // International (no Kaytranada — collab only)
+    "One More Time", "Around the World", "Get Lucky", "Harder Better Faster Stronger",
+    "Instant Crush", "Strobe", "Ghosts 'n' Stuff", "Clarity", "Summer",
+    "Feel So Close", "Never Be Like You", "Say It", "Kerala", "Migration",
+    "Awake", "Midnight City", "Outro", "Latch", "White Noise",
     "Say My Name", "A Moment Apart", "Shelter", "Goodbye To A World", "Avril 14th",
     // Korean / indie electronic
     "Everything", "Antifreeze", "로맨티스트", "TOMBOY", "Wi Ing Wi Ing",
@@ -442,67 +445,18 @@ const PET_EVOLVE_COSTS = [
 // Pay to instantly create a high-quality track with a featured artist.
 // Cooldown prevents spam. Icon tier (Frank Ocean) lets player pick type.
 
-// Songs where the listed artist appeared as a FEATURE/guest on someone
-// else's track. Picked randomly on collab — the track is registered as-is
-// (no extra "(feat. ...)" suffix since the title already implies the collab).
-// Some may be imprecise; feel free to correct.
+// Per-artist song pool — the artist's iconic/own tracks.
+// These songs are EXCLUSIVE to the collab system (removed from regular SONG_POOL)
+// so you can only obtain them by paying for a collab.
 const COLLAB_SONG_POOL = {
-  beenzino: [
-    "Born Hater",          // Epik High ft. Beenzino, Verbal Jint, B.I, Mino, Bobby
-    "Thirsty",             // Jay Park ft. Beenzino
-    "You Know",            // Jay Park ft. Beenzino, Okasian
-    "GGG",                 // Jay Park ft. Beenzino, Dok2
-    "Lesson",              // Epik High ft. Beenzino
-  ],
-  dean: [
-    "Limousine",           // BewhY ft. DEAN
-    "Lonely",               // Jonghyun ft. DEAN
-    "Darling",              // Eric Nam ft. DEAN
-    "bye bye",             // Heize ft. DEAN
-    "Love",                // Zico ft. DEAN
-  ],
-  dua_lipa: [
-    "One Kiss",            // Calvin Harris & Dua Lipa
-    "Prisoner",            // Miley Cyrus ft. Dua Lipa
-    "Sweetest Pie",        // Megan Thee Stallion & Dua Lipa
-    "Un Día (One Day)",    // J Balvin, Bad Bunny, Tainy ft. Dua Lipa
-    "Electricity",         // Silk City ft. Dua Lipa
-  ],
-  kaytranada: [
-    "You're The One",      // Kaytranada x Syd
-    "Glowed Up",           // Kaytranada ft. Anderson .Paak
-    "Intimidated",         // Kaytranada ft. H.E.R.
-    "Caution",             // Kaytranada ft. GoldLink
-    "10%",                 // Kaytranada ft. Kali Uchis
-  ],
-  kendrick: [
-    "Bad Blood",           // Taylor Swift ft. Kendrick Lamar
-    "Don't Wanna Know",    // Maroon 5 ft. Kendrick Lamar
-    "Goosebumps",          // Travis Scott ft. Kendrick Lamar
-    "All The Stars",       // Kendrick Lamar & SZA
-    "Love Game",           // Eminem ft. Kendrick Lamar
-  ],
-  daniel_caesar: [
-    "Peaches",             // Justin Bieber ft. Daniel Caesar & Giveon
-    "Open Hands",          // Jamila Woods ft. Daniel Caesar
-    "Don't Forget",        // Mac Ayres ft. Daniel Caesar
-    "Best Part",           // H.E.R. ft. Daniel Caesar
-    "Pure",                // RINI ft. Daniel Caesar
-  ],
-  the_weeknd: [
-    "Love Me Harder",      // Ariana Grande ft. The Weeknd
-    "Lust for Life",       // Lana Del Rey ft. The Weeknd
-    "Dark Times",          // Ed Sheeran ft. The Weeknd
-    "Low Life",            // Future ft. The Weeknd
-    "Power Is Power",      // SZA, The Weeknd, Travis Scott
-  ],
-  frank_ocean: [
-    "No Church in the Wild", // Jay-Z & Kanye West ft. Frank Ocean
-    "Oceans",                // Jay-Z ft. Frank Ocean
-    "Slide",                 // Calvin Harris ft. Frank Ocean, Migos
-    "Sunflower",             // Tyler, The Creator ft. Steve Lacy (+ Frank vibe)
-    "911 / Mr. Lonely",      // Tyler, The Creator ft. Frank Ocean, Steve Lacy
-  ],
+  beenzino:      ["True", "Counting Stars", "그랑프리", "Money", "Nowitzki"],
+  dean:          ["Instagram", "Bonnie & Clyde", "Pour Up", "D (half moon)", "I'm Not Sorry"],
+  dua_lipa:      ["Levitating", "Don't Start Now", "New Rules", "Physical", "Hallucinate"],
+  kaytranada:    ["10%", "Lite Spots", "Glowed Up", "Leave Me Alone", "Freefall"],
+  kendrick:      ["HUMBLE.", "DNA.", "Alright", "Money Trees", "King Kunta"],
+  daniel_caesar: ["Best Part", "Get You", "Japanese Denim", "Blessed", "We Find Love"],
+  the_weeknd:    ["Blinding Lights", "Save Your Tears", "Starboy", "Die For You", "The Hills"],
+  frank_ocean:   ["Pink + White", "Nights", "Self Control", "Thinkin Bout You", "Chanel"],
 };
 
 const COLLAB_ARTISTS = [
