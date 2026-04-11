@@ -20,6 +20,8 @@ function createDefaultState() {
     nextAlbumId: 1,
     nextEnhanceLucky: false,
     slumpUntil: 0,
+    ownedRelics: [],
+    fameMultiplier: 1,
     // Computed bonuses (recalculated via recalcBonuses)
     clickMoney: CONFIG.BASE_CLICK_MONEY,
     vibePerClick: CONFIG.VIBE_PER_CLICK,
@@ -93,6 +95,26 @@ function recalcBonuses() {
     if (e.allMult)            allMult            *= e.allMult;
   });
 
+  // Walk owned relics — de-duped so duplicates don't stack.
+  var fameMult = 1;
+  var seenRelics = {};
+  (gs.ownedRelics || []).forEach(function(owned) {
+    if (seenRelics[owned.id]) return;
+    seenRelics[owned.id] = true;
+    var relic = RELICS.find(function(r) { return r.id === owned.id; });
+    if (!relic) return;
+    var e = relic.effect;
+    if (e.clickMult)     clickMult    *= e.clickMult;
+    if (e.idleMult)      idleMult     *= e.idleMult;
+    if (e.allMult)       allMult      *= e.allMult;
+    if (e.trackBonus)    trackBonus   += e.trackBonus;
+    if (e.skillPerTrack) skillPerTrack += e.skillPerTrack;
+    if (e.enhanceBonus)  enhanceBonus += e.enhanceBonus;
+    if (e.releaseBonus)  releaseBonus += e.releaseBonus;
+    if (e.vibeBonus)     vibeBonus    += e.vibeBonus;
+    if (e.fameMult)      fameMult     *= e.fameMult;
+  });
+
   gs.clickMoney        = (CONFIG.BASE_CLICK_MONEY + clickBonus) * clickMult * allMult;
   gs.vibePerClick      = CONFIG.VIBE_PER_CLICK + vibeBonus;
   gs.feverDuration     = CONFIG.FEVER_DURATION + feverBonus;
@@ -109,6 +131,7 @@ function recalcBonuses() {
   gs.enhanceCost       = Math.max(1, CONFIG.ENHANCE_SKILL_COST - enhanceCostReduce);
   gs.releaseBonus      = releaseBonus;
   gs.trackSlots        = 3 + trackSlotsBonus;
+  gs.fameMultiplier    = fameMult;
 }
 
 function saveGame() {

@@ -34,6 +34,7 @@ const CONFIG = {
   EVENT_TRIGGER_CHANCE: 0.3,
   EVENT_UNLOCK_FAME: 10,
   EVENT_CHOICE_RATIO: 0.3,
+  RELIC_UNLOCK_FAME: 100,
 };
 
 // ── Stage Progression ─────────────────────────────────────────────────────
@@ -296,4 +297,49 @@ const CHOICE_EVENTS = [
       { chance: 0.5, toast: "정작 안 올림...", effect: {} },
     ],
   },
+];
+
+// ── Relic System ───────────────────────────────────────────────────────────
+// Drop probability per album grade. SSS always drops a Legendary.
+const RELIC_DROP_RATES = {
+  "E":   0,
+  "C":   0.02,
+  "B":   0.08,
+  "B+":  0.20,
+  "A":   0.40,
+  "A+":  0.60,
+  "S":   0.85,
+  "SSS": 1.0,
+};
+
+// Rarity weights once a drop rolls successfully (weights sum to 100).
+const RELIC_RARITY_WEIGHTS = {
+  "C":   { common: 80, rare: 20, epic: 0,  legendary: 0 },
+  "B":   { common: 80, rare: 20, epic: 0,  legendary: 0 },
+  "B+":  { common: 80, rare: 20, epic: 0,  legendary: 0 },
+  "A":   { common: 40, rare: 40, epic: 18, legendary: 2 },
+  "A+":  { common: 40, rare: 40, epic: 18, legendary: 2 },
+  "S":   { common: 15, rare: 40, epic: 35, legendary: 10 },
+  "SSS": { common: 0,  rare: 0,  epic: 0,  legendary: 100 },
+};
+
+const RELICS = [
+  // Common (4)
+  { id: "old_headphones",  rarity: "common",    icon: "🎧", name: "낡은 헤드폰",    desc: "클릭 수익 ×1.2",       effect: { clickMult: 1.2 } },
+  { id: "dusty_lp",        rarity: "common",    icon: "💿", name: "먼지 쌓인 LP",   desc: "자동 수익 ×1.2",       effect: { idleMult: 1.2 } },
+  { id: "scribbled_notes", rarity: "common",    icon: "📓", name: "낙서된 노트",    desc: "트랙 제작 시 Skill +1", effect: { skillPerTrack: 1 } },
+  { id: "used_metronome",  rarity: "common",    icon: "⏱️", name: "중고 메트로놈",  desc: "클릭당 Vibe +1",        effect: { vibeBonus: 1 } },
+  // Rare (4)
+  { id: "vintage_cassette", rarity: "rare",     icon: "📼", name: "빈티지 카세트",  desc: "클릭 수익 ×1.5",       effect: { clickMult: 1.5 } },
+  { id: "turntable_1970",   rarity: "rare",     icon: "🎛️", name: "1970 턴테이블",  desc: "자동 수익 ×1.5",       effect: { idleMult: 1.5 } },
+  { id: "lyric_book",       rarity: "rare",     icon: "📖", name: "가사집",         desc: "트랙 퀄리티 +5",       effect: { trackBonus: 5 } },
+  { id: "signature_pen",    rarity: "rare",     icon: "🖋️", name: "시그너처 펜",    desc: "강화 성공률 +10%",     effect: { enhanceBonus: 0.10 } },
+  // Epic (4)
+  { id: "golden_lp",        rarity: "epic",     icon: "🌟", name: "금빛 LP",        desc: "자동 수익 ×2",         effect: { idleMult: 2 } },
+  { id: "legend_mic",       rarity: "epic",     icon: "🎙️", name: "레전드 마이크",  desc: "트랙 퀄리티 +15",      effect: { trackBonus: 15 } },
+  { id: "golden_beat_pad",  rarity: "epic",     icon: "🪘", name: "황금 비트패드",  desc: "클릭 수익 ×2",         effect: { clickMult: 2 } },
+  { id: "release_signature",rarity: "epic",     icon: "✒️", name: "발매 서명",      desc: "발매 성공률 +15%",     effect: { releaseBonus: 0.15 } },
+  // Legendary (2)
+  { id: "grammy_trophy",     rarity: "legendary", icon: "🏆", name: "그래미 트로피",    desc: "Fame 획득 ×2",    effect: { fameMult: 2 } },
+  { id: "hall_of_fame_badge", rarity: "legendary", icon: "🥇", name: "명예의 전당 뱃지", desc: "전체 수익 ×2",    effect: { allMult: 2 } },
 ];

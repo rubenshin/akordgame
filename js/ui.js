@@ -142,6 +142,27 @@ function renderStudioTab() {
     html += '</div>';
   }
 
+  // Relic collection section
+  if (gs.fame >= CONFIG.RELIC_UNLOCK_FAME) {
+    html += '<div class="section-label" style="margin-top:14px;">🏺 렐릭 컬렉션 <span class="relic-count">' + (gs.ownedRelics || []).length + ' / ' + RELICS.length + '</span></div>';
+    html += '<div class="relic-grid">';
+    RELICS.forEach(function(relic) {
+      var owned = (gs.ownedRelics || []).some(function(r) { return r.id === relic.id; });
+      if (owned) {
+        html += '<div class="relic-cell rarity-' + relic.rarity + '" data-relic-id="' + relic.id + '">';
+        html += '<div class="relic-cell-icon">' + relic.icon + '</div>';
+        html += '<div class="relic-cell-name">' + relic.name + '</div>';
+        html += '</div>';
+      } else {
+        html += '<div class="relic-cell locked">';
+        html += '<div class="relic-cell-icon">?</div>';
+        html += '<div class="relic-cell-name">???</div>';
+        html += '</div>';
+      }
+    });
+    html += '</div>';
+  }
+
   el.innerHTML = html;
 }
 

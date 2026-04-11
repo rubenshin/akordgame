@@ -83,6 +83,9 @@ document.addEventListener("DOMContentLoaded", function() {
     resolveChoiceEvent(true);
   });
 
+  // Relic drop modal
+  document.getElementById("relicDropOkBtn").addEventListener("click", closeRelicDropModal);
+
   // ── Intervals ──
   setInterval(idleTick, CONFIG.IDLE_INTERVAL);
   setInterval(saveGame, CONFIG.AUTO_SAVE_INTERVAL);
@@ -201,6 +204,14 @@ function renderCurrentTab() {
 
 // ── Delegated panel click handler ────────────────────────────────────────────
 function onPanelClick(e) {
+  // Relic cell (tap to view)
+  var relicCell = e.target.closest("[data-relic-id]");
+  if (relicCell) {
+    var relic = RELICS.find(function(r) { return r.id === relicCell.dataset.relicId; });
+    if (relic) openRelicDropModal(relic, "view");
+    return;
+  }
+
   // Tracks/Albums sub-toggle
   var subBtn = e.target.closest("[data-tracks-sub]");
   if (subBtn) {
@@ -391,9 +402,10 @@ function releaseTrack(track) {
   if (Math.random() < Math.min(1, tier.successRate + gs.releaseBonus)) {
     // Success
     var moneyGain = 10000 * tier.moneyMult * gs.allMultiplier;
+    var fameGain  = tier.fameGain * (gs.fameMultiplier || 1);
     gs.money += moneyGain;
-    gs.fame  += tier.fameGain;
-    showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + tier.fameGain + " [" + tier.label + "]");
+    gs.fame  += fameGain;
+    showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain) + " [" + tier.label + "]");
   } else {
     // Fail
     gs.fame = Math.max(0, gs.fame - tier.fameLoss);
@@ -700,7 +712,7 @@ function createAlbum(trackIds) {
   if (!gradeInfo) return null;
 
   var moneyGain = CONFIG.ALBUM_BASE_MONEY * gradeInfo.moneyMult * result.n * gs.allMultiplier;
-  var fameGain = gradeInfo.fameGain;
+  var fameGain = gradeInfo.fameGain * (gs.fameMultiplier || 1);
 
   // Pick an album name from the aesthetic pool
   var albumName = ALBUM_NAMES[Math.floor(Math.random() * ALBUM_NAMES.length)];
@@ -727,11 +739,18 @@ function createAlbum(trackIds) {
   gs.fame  += fameGain;
   gs.albums.push(album);
 
-  showToast("💿 [" + album.grade + "] " + album.name + " 발매! +" + formatMoney(moneyGain) + ", FAME +" + fameGain);
+  showToast("💿 [" + album.grade + "] " + album.name + " 발매! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain));
 
   renderAll();
   renderCurrentTab();
   checkStageAdvance();
+
+  // Try rolling a relic drop after the album toast settles
+  var droppedRelic = rollRelicDrop(result.grade);
+  if (droppedRelic) {
+    setTimeout(function() { grantRelic(droppedRelic); }, 1400);
+  }
+
   saveGame();
   return album;
 }
@@ -916,4 +935,96 @@ function showEventToast(msg) {
       if (toast.parentNode) toast.parentNode.removeChild(toast);
     }, 400);
   }, 3500);
+}
+
+// ── Relic System ────────────────────────────────────────────────────────────
+// Weighted random pick from an object of { key: weight }
+function weightedPickRarity(weights) {
+  var total = 0;
+  Object.keys(weights).forEach(function(k) { total += weights[k]; });
+  if (total <= 0) return null;
+  var r = Math.random() * total;
+  var cumulative = 0;
+  var keys = Object.keys(weights);
+  for (var i = 0; i < keys.length; i++) {
+    cumulative += weights[keys[i]];
+    if (r < cumulative) return keys[i];
+  }
+  return keys[keys.length - 1];
+}
+
+// Roll a potential relic drop based on album grade. Returns the relic or null.
+function rollRelicDrop(albumGrade) {
+  if (gs.fame < CONFIG.RELIC_UNLOCK_FAME) return null;
+
+  var dropRate = RELIC_DROP_RATES[albumGrade] || 0;
+  if (dropRate <= 0) return null;
+  if (Math.random() >= dropRate) return null;
+
+  var weights = RELIC_RARITY_WEIGHTS[albumGrade];
+  if (!weights) return null;
+  var rarity = weightedPickRarity(weights);
+  if (!rarity) return null;
+
+  var pool = RELICS.filter(function(r) { return r.rarity === rarity; });
+  if (pool.length === 0) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// Grant a relic to the player. Shows drop modal; duplicates get a different flow.
+function grantRelic(relic) {
+  var alreadyOwned = gs.ownedRelics.some(function(r) { return r.id === relic.id; });
+
+  gs.ownedRelics.push({
+    id: relic.id,
+    rarity: relic.rarity,
+    obtainedAt: Date.now(),
+  });
+
+  if (!alreadyOwned) {
+    recalcBonuses();
+    renderAll();
+    openRelicDropModal(relic, "new");
+  } else {
+    // Duplicate — no stat change, lighter notification
+    openRelicDropModal(relic, "duplicate");
+  }
+  saveGame();
+}
+
+// Modal state
+var activeRelicDrop = null;
+
+// mode: "new" (fresh drop) | "duplicate" (drop but already owned) | "view" (tap from collection)
+function openRelicDropModal(relic, mode) {
+  activeRelicDrop = relic;
+  var modal = document.getElementById("relicDropModal");
+  var iconEl = document.getElementById("relicDropIcon");
+  var nameEl = document.getElementById("relicDropName");
+  var rarityEl = document.getElementById("relicDropRarity");
+  var descEl = document.getElementById("relicDropDesc");
+  var kickerEl = document.getElementById("relicDropKicker");
+  var box = document.getElementById("relicDropBox");
+
+  iconEl.textContent = relic.icon;
+  nameEl.textContent = relic.name;
+  rarityEl.textContent = relic.rarity.toUpperCase();
+  rarityEl.className = "relic-rarity-badge rarity-" + relic.rarity;
+  descEl.textContent = relic.desc;
+
+  var kickerText;
+  if (mode === "duplicate") kickerText = "복제본 — 효과는 이미 적용 중";
+  else if (mode === "view") kickerText = "렐릭 상세";
+  else kickerText = "새 렐릭 획득";
+  kickerEl.textContent = kickerText;
+
+  // Rarity-specific border color on the box
+  box.className = "modal-box relic-drop-box rarity-" + relic.rarity;
+
+  modal.classList.remove("hidden");
+}
+
+function closeRelicDropModal() {
+  document.getElementById("relicDropModal").classList.add("hidden");
+  activeRelicDrop = null;
 }
