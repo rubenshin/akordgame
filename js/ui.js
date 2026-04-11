@@ -161,6 +161,11 @@ function renderStudioTab() {
     html += renderPetSectionHtml();
   }
 
+  // Collab section (Fame 500+)
+  if (gs.fame >= CONFIG.COLLAB_UNLOCK_FAME) {
+    html += renderCollabSectionHtml();
+  }
+
   // Relic collection section
   if (gs.fame >= CONFIG.RELIC_UNLOCK_FAME) {
     html += '<div class="section-label" style="margin-top:14px;">🏺 렐릭 컬렉션 <span class="relic-count">' + (gs.ownedRelics || []).length + ' / ' + RELICS.length + '</span></div>';
@@ -682,4 +687,46 @@ function describeBasePetEffect(def) {
   if (s.baseTrackBonus)   parts.push("퀄리티 +" + s.baseTrackBonus);
   if (s.baseReleaseBonus) parts.push("발매 +" + Math.floor(s.baseReleaseBonus * 100) + "%");
   return parts.join(" · ");
+}
+
+// ── Collab Section Rendering ───────────────────────────────────────────────
+function renderCollabSectionHtml() {
+  var html = '';
+  html += '<div class="section-label" style="margin-top:14px;">🎤 콜라보</div>';
+
+  // Group by tier for visual separation
+  var tiers = ["rising", "pro", "icon"];
+  tiers.forEach(function(tier) {
+    var artists = COLLAB_ARTISTS.filter(function(a) { return a.tier === tier; });
+    if (artists.length === 0) return;
+
+    html += '<div class="collab-grid">';
+    artists.forEach(function(artist) {
+      var cooldownMs = (gs.collabCooldowns || {})[artist.id] || 0;
+      var remaining = Math.max(0, cooldownMs - Date.now());
+      var onCooldown = remaining > 0;
+      var canAfford = gs.money >= artist.cost;
+
+      var typeLabel = artist.type
+        ? (TRACK_TYPES.find(function(t) { return t.id === artist.type; }) || {}).name || ""
+        : "CHOOSE";
+
+      var cls = "collab-card tier-" + tier;
+      if (onCooldown) cls += " collab-cooldown";
+      if (!canAfford && !onCooldown) cls += " disabled";
+
+      html += '<div class="' + cls + '" data-collab-id="' + artist.id + '">';
+      html += '  <div class="collab-name">' + artist.name + '</div>';
+      html += '  <div class="collab-meta"><span class="type-chip t-' + (artist.type || 'electronic') + '">' + typeLabel + '</span> 퀄리티 +' + artist.baseQuality + '</div>';
+      if (onCooldown) {
+        html += '  <div class="collab-cost"><span data-collab-cooldown="' + artist.id + '">' + formatCooldown(remaining) + '</span></div>';
+      } else {
+        html += '  <div class="collab-cost' + (canAfford ? ' affordable' : '') + '">' + formatMoney(artist.cost) + '</div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+
+  return html;
 }

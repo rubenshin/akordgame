@@ -36,6 +36,7 @@ const CONFIG = {
   EVENT_CHOICE_RATIO: 0.3,
   RELIC_UNLOCK_FAME: 100,
   PET_UNLOCK_FAME: 200,
+  COLLAB_UNLOCK_FAME: 500,
   FEED_AUTO_INTERVAL: 300000,
   FEED_PACK_SIZE: 10,
   FEED_PACK_PRICE: 50000,
@@ -435,4 +436,21 @@ const STAGE_STONE_REWARD = { 2: 2, 3: 2, 4: 3, 5: 3 };
 const PET_EVOLVE_COSTS = [
   { money: 50000000,  feed: 30, stones: 1 },  // 0 → 1
   { money: 200000000, feed: 50, stones: 2 },  // 1 → 2
+];
+
+// ── Collab System ──────────────────────────────────────────────────────────
+// Pay to instantly create a high-quality track with a featured artist.
+// Cooldown prevents spam. Icon tier (Frank Ocean) lets player pick type.
+const COLLAB_ARTISTS = [
+  // Rising — 5천만원, 5분쿨, +30
+  { id: "beenzino",   name: "Beenzino",   tier: "rising", type: "hiphop",     cost: 50000000, cooldownMs: 300000, baseQuality: 30 },
+  { id: "dean",       name: "DEAN",       tier: "rising", type: "rnb",        cost: 50000000, cooldownMs: 300000, baseQuality: 30 },
+  { id: "dua_lipa",   name: "Dua Lipa",   tier: "rising", type: "pop",        cost: 50000000, cooldownMs: 300000, baseQuality: 30 },
+  { id: "kaytranada", name: "Kaytranada", tier: "rising", type: "electronic", cost: 50000000, cooldownMs: 300000, baseQuality: 30 },
+  // Pro — 10억, 15분쿨, +70
+  { id: "kendrick",      name: "Kendrick Lamar", tier: "pro", type: "hiphop", cost: 1000000000, cooldownMs: 900000, baseQuality: 70 },
+  { id: "daniel_caesar", name: "Daniel Caesar",  tier: "pro", type: "rnb",    cost: 1000000000, cooldownMs: 900000, baseQuality: 70 },
+  { id: "the_weeknd",    name: "The Weeknd",     tier: "pro", type: "pop",    cost: 1000000000, cooldownMs: 900000, baseQuality: 70 },
+  // Icon — 150억, 30분쿨, +150 (type picked by player)
+  { id: "frank_ocean", name: "Frank Ocean", tier: "icon", type: null, cost: 15000000000, cooldownMs: 1800000, baseQuality: 150 },
 ];

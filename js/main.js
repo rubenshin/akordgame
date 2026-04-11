@@ -86,11 +86,20 @@ document.addEventListener("DOMContentLoaded", function() {
   // Relic drop modal
   document.getElementById("relicDropOkBtn").addEventListener("click", closeRelicDropModal);
 
+  // Collab type selection modal
+  document.getElementById("collabTypeCancelBtn").addEventListener("click", closeCollabTypeModal);
+  document.querySelectorAll("[data-collab-type]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      pickCollabType(btn.dataset.collabType);
+    });
+  });
+
   // ── Intervals ──
   setInterval(idleTick, CONFIG.IDLE_INTERVAL);
   setInterval(saveGame, CONFIG.AUTO_SAVE_INTERVAL);
   setInterval(tickRandomEvent, CONFIG.EVENT_CHECK_INTERVAL);
   setInterval(tickFeedAuto, CONFIG.FEED_AUTO_INTERVAL);
+  setInterval(tickCollabCooldowns, 1000);
 });
 
 // ── Character click ─────────────────────────────────────────────────────────
@@ -227,6 +236,21 @@ function onPanelClick(e) {
   if (petSwap) { swapActivePet(petSwap.dataset.petSwap); return; }
 
   if (e.target.closest("#buyFeedPackBtn")) { buyFeedPack(); return; }
+
+  // Collab card click
+  var collabCard = e.target.closest("[data-collab-id]");
+  if (collabCard) {
+    var artistId = collabCard.dataset.collabId;
+    var artist = COLLAB_ARTISTS.find(function(a) { return a.id === artistId; });
+    if (!artist) return;
+    if (artist.type === null) {
+      // Icon tier — open type picker
+      openCollabTypeModal(artistId);
+    } else {
+      doCollab(artistId);
+    }
+    return;
+  }
 
   // Tracks/Albums sub-toggle
   var subBtn = e.target.closest("[data-tracks-sub]");
@@ -1241,4 +1265,119 @@ function buyFeedPack() {
   renderAll();
   renderCurrentTab();
   saveGame();
+}
+
+// ── Collab System ───────────────────────────────────────────────────────────
+// Refresh collab cooldown UI every second while STUDIO tab is visible
+function tickCollabCooldowns() {
+  if (currentTab !== "studio") return;
+  if (gs.fame < CONFIG.COLLAB_UNLOCK_FAME) return;
+  // Update DOM directly without full re-render for perf
+  document.querySelectorAll("[data-collab-cooldown]").forEach(function(el) {
+    var artistId = el.dataset.collabCooldown;
+    var remain = collabCooldownRemaining(artistId);
+    if (remain > 0) {
+      el.textContent = formatCooldown(remain);
+      var card = el.closest("[data-collab-id]");
+      if (card) card.classList.add("collab-cooldown");
+    } else {
+      var card = el.closest("[data-collab-id]");
+      if (card) card.classList.remove("collab-cooldown");
+      el.textContent = "";
+      // Full rerender to show cost label again
+      renderCurrentTab();
+    }
+  });
+}
+
+function collabCooldownRemaining(artistId) {
+  var ready = (gs.collabCooldowns || {})[artistId] || 0;
+  return Math.max(0, ready - Date.now());
+}
+
+function formatCooldown(ms) {
+  var totalSec = Math.ceil(ms / 1000);
+  var m = Math.floor(totalSec / 60);
+  var s = totalSec % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+// Execute a collab. For Icon tier artists, forceType is required.
+function doCollab(artistId, forceType) {
+  if (gs.fame < CONFIG.COLLAB_UNLOCK_FAME) return;
+  var artist = COLLAB_ARTISTS.find(function(a) { return a.id === artistId; });
+  if (!artist) return;
+
+  if (collabCooldownRemaining(artistId) > 0) {
+    showToast("쿨다운 중: " + formatCooldown(collabCooldownRemaining(artistId)), true);
+    return;
+  }
+  if (gs.money < artist.cost) {
+    showToast("자금 부족 (" + formatMoney(artist.cost) + " 필요)", true);
+    return;
+  }
+
+  // Determine type
+  var trackType = artist.type || forceType;
+  if (!trackType) {
+    showToast("타입을 선택해주세요", true);
+    return;
+  }
+
+  // Deduct money and start cooldown
+  gs.money -= artist.cost;
+  if (!gs.collabCooldowns) gs.collabCooldowns = {};
+  gs.collabCooldowns[artistId] = Date.now() + artist.cooldownMs;
+
+  // Pick song name from that type's pool
+  var pool = SONG_POOL[trackType];
+  var baseName = pool[Math.floor(Math.random() * pool.length)];
+  var trackName = baseName + " (feat. " + artist.name + ")";
+
+  // Base quality boosted by artist + studio base + minor RNG
+  var quality = artist.baseQuality + Math.floor(Math.random() * 10) + gs.baseQuality;
+
+  var track = {
+    id: gs.nextTrackId++,
+    name: trackName,
+    type: trackType,
+    quality: quality,
+    released: false,
+    albumReleased: false,
+    isCollab: true,
+  };
+
+  gs.tracks.push(track);
+  recalcBonuses();   // refresh trackCost based on new count
+  gs.skill += 2 + gs.skillPerTrack;
+
+  showToast("🎤 " + artist.name + " 콜라보 성공! " + trackName);
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// Frank Ocean (or any Icon tier) → open type selection modal
+var activeCollabArtist = null;
+
+function openCollabTypeModal(artistId) {
+  var artist = COLLAB_ARTISTS.find(function(a) { return a.id === artistId; });
+  if (!artist) return;
+  activeCollabArtist = artistId;
+
+  var modal = document.getElementById("collabTypeModal");
+  document.getElementById("collabTypeTitle").textContent = artist.name + " 콜라보";
+  modal.classList.remove("hidden");
+}
+
+function closeCollabTypeModal() {
+  document.getElementById("collabTypeModal").classList.add("hidden");
+  activeCollabArtist = null;
+}
+
+function pickCollabType(typeId) {
+  if (!activeCollabArtist) return;
+  var artistId = activeCollabArtist;
+  closeCollabTypeModal();
+  doCollab(artistId, typeId);
 }

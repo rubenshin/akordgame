@@ -2097,3 +2097,133 @@ body {
 .pet-shop-item.legend .pet-shop-img {
   filter: drop-shadow(0 0 10px rgba(240,221,160,0.5));
 }
+
+/* ── Collab System ── */
+.collab-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.collab-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(167,139,202,0.15);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.collab-card:active {
+  background: rgba(167,139,202,0.08);
+}
+
+.collab-card.tier-rising {
+  border-color: rgba(168,232,138,0.3);
+}
+
+.collab-card.tier-pro {
+  border-color: rgba(138,196,232,0.4);
+  background: rgba(138,196,232,0.05);
+}
+
+.collab-card.tier-icon {
+  border-color: rgba(240,221,160,0.5);
+  background: linear-gradient(135deg, rgba(240,221,160,0.12), rgba(232,152,191,0.06));
+  box-shadow: 0 0 16px rgba(240,221,160,0.15);
+}
+
+.collab-card.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.collab-card.collab-cooldown {
+  opacity: 0.55;
+  pointer-events: none;
+  background: rgba(255,255,255,0.02);
+}
+
+.collab-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+  color: #efe8f8;
+  letter-spacing: 0.01em;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.collab-meta {
+  font-size: 9px;
+  color: #6a5a8a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.collab-cost {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5a4a77;
+  flex-shrink: 0;
+  min-width: 60px;
+  text-align: right;
+}
+
+.collab-cost.affordable {
+  color: #a8e88a;
+}
+
+.collab-card.collab-cooldown .collab-cost {
+  color: #c4b0e0;
+  font-family: 'Inter', monospace;
+}
+
+/* ── Collab Type Selection Modal ── */
+.collab-type-hint {
+  font-size: 12px;
+  color: #7a6499;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.collab-type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.collab-type-btn {
+  padding: 14px 8px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(167,139,202,0.2);
+  color: #e8dff4;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.collab-type-btn:active {
+  background: rgba(167,139,202,0.15);
+}
+
+.collab-type-btn.t-hiphop     { border-color: rgba(232,152,191,0.4); color: #e898bf; }
+.collab-type-btn.t-rnb        { border-color: rgba(167,139,202,0.4); color: #c4b0e0; }
+.collab-type-btn.t-pop        { border-color: rgba(240,160,48,0.4);  color: #f0a030; }
+.collab-type-btn.t-electronic { border-color: rgba(138,196,232,0.4); color: #8ac4e8; }

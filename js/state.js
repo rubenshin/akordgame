@@ -27,6 +27,7 @@ function createDefaultState() {
     feed: 0,
     feedPacksBought: 0,
     evolutionStones: 0,
+    collabCooldowns: {},
     // Computed bonuses (recalculated via recalcBonuses)
     clickMoney: CONFIG.BASE_CLICK_MONEY,
     vibePerClick: CONFIG.VIBE_PER_CLICK,
