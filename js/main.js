@@ -75,9 +75,18 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   });
 
+  // Random event modal
+  document.getElementById("eventDeclineBtn").addEventListener("click", function() {
+    resolveChoiceEvent(false);
+  });
+  document.getElementById("eventAcceptBtn").addEventListener("click", function() {
+    resolveChoiceEvent(true);
+  });
+
   // ── Intervals ──
   setInterval(idleTick, CONFIG.IDLE_INTERVAL);
   setInterval(saveGame, CONFIG.AUTO_SAVE_INTERVAL);
+  setInterval(tickRandomEvent, CONFIG.EVENT_CHECK_INTERVAL);
 });
 
 // ── Character click ─────────────────────────────────────────────────────────
@@ -85,6 +94,11 @@ function onCharacterClick() {
   var earn = gs.fever
     ? gs.clickMoney * CONFIG.FEVER_MULTIPLIER
     : gs.clickMoney;
+
+  // Slump debuff halves click earnings
+  if (gs.slumpUntil && Date.now() < gs.slumpUntil) {
+    earn *= 0.5;
+  }
 
   gs.money += earn;
 
@@ -342,9 +356,15 @@ function enhanceTrack(track) {
 
   gs.skill -= gs.enhanceCost;
 
-  if (Math.random() < gs.enhanceSuccessRate) {
+  // Lucky enhance flag guarantees next success
+  var guaranteed = gs.nextEnhanceLucky === true;
+  if (guaranteed) {
+    gs.nextEnhanceLucky = false;
+  }
+
+  if (guaranteed || Math.random() < gs.enhanceSuccessRate) {
     track.quality += 15;
-    showToast("강화 성공! 퀄리티 +" + 15);
+    showToast(guaranteed ? "🎯 완벽한 강화 성공! 퀄리티 +15" : "강화 성공! 퀄리티 +" + 15);
   } else {
     showToast("강화 실패... SP만 소모됐습니다");
   }
@@ -723,4 +743,170 @@ function confirmAlbumCreation() {
   if (album) {
     closeAlbumModal();
   }
+}
+
+// ── Random Events ───────────────────────────────────────────────────────────
+// In-memory state for the currently-open choice event (not persisted)
+var activeChoiceEvent = null;
+
+function tickRandomEvent() {
+  // Gate: only run after player has some fame
+  if (gs.fame < CONFIG.EVENT_UNLOCK_FAME) return;
+  // Don't interrupt an active choice modal
+  if (activeChoiceEvent) return;
+  // Don't interrupt any other modal either (settings, album, etc.)
+  var anyModalOpen = document.querySelector(".modal-overlay:not(.hidden)");
+  if (anyModalOpen) return;
+
+  if (Math.random() >= CONFIG.EVENT_TRIGGER_CHANCE) return;
+
+  if (Math.random() < CONFIG.EVENT_CHOICE_RATIO) {
+    triggerChoiceEvent();
+  } else {
+    triggerSimpleEvent();
+  }
+}
+
+function triggerSimpleEvent() {
+  var ev = SIMPLE_EVENTS[Math.floor(Math.random() * SIMPLE_EVENTS.length)];
+  var description = buildEventToast(ev);
+  applyEventEffect(ev.effect);
+  showEventToast(ev.icon + " " + description);
+  renderAll();
+  saveGame();
+}
+
+// Build a player-facing toast string based on the event effect + actual numbers
+function buildEventToast(ev) {
+  var e = ev.effect;
+  var parts = [ev.name];
+
+  if (e.moneyMult) {
+    var gain = Math.floor(gs.idleMoneyPerMin * e.moneyMult);
+    parts.push("+" + formatMoney(gain));
+  }
+  if (e.moneyLossPct) {
+    var loss = Math.max(1000, Math.floor(gs.money * e.moneyLossPct));
+    parts.push("-" + formatMoney(loss));
+  }
+  if (e.fame) {
+    parts.push("FAME " + (e.fame > 0 ? "+" : "") + e.fame);
+  }
+  if (e.skill) {
+    parts.push("SKILL " + (e.skill > 0 ? "+" : "") + e.skill);
+  }
+  if (e.vibeFull) {
+    parts.push("VIBE MAX");
+  }
+  if (e.luckyEnhance) {
+    parts.push("다음 강화 성공 확정");
+  }
+  if (e.slumpMs) {
+    parts.push("30초간 클릭 수익 반감");
+  }
+
+  return parts.join(" · ");
+}
+
+function triggerChoiceEvent() {
+  var ev = CHOICE_EVENTS[Math.floor(Math.random() * CHOICE_EVENTS.length)];
+  activeChoiceEvent = ev;
+
+  document.getElementById("eventModalIcon").textContent = ev.icon;
+  document.getElementById("eventModalTitle").textContent = ev.title;
+  document.getElementById("eventModalDesc").textContent = ev.desc;
+  document.getElementById("eventModal").classList.remove("hidden");
+}
+
+function resolveChoiceEvent(accepted) {
+  var ev = activeChoiceEvent;
+  if (!ev) return;
+  activeChoiceEvent = null;
+  document.getElementById("eventModal").classList.add("hidden");
+
+  if (!accepted) {
+    showEventToast("거절했다");
+    return;
+  }
+
+  // Pick a weighted outcome
+  var r = Math.random();
+  var cumulative = 0;
+  var chosen = ev.outcomes[ev.outcomes.length - 1];
+  for (var i = 0; i < ev.outcomes.length; i++) {
+    cumulative += ev.outcomes[i].chance;
+    if (r < cumulative) {
+      chosen = ev.outcomes[i];
+      break;
+    }
+  }
+
+  applyEventEffect(chosen.effect);
+
+  // Build toast with effect numbers
+  var toastParts = [chosen.toast];
+  var e = chosen.effect;
+  if (e.moneyMult) {
+    var gain = Math.floor(gs.idleMoneyPerMin * e.moneyMult);
+    toastParts.push("+" + formatMoney(gain));
+  }
+  if (e.moneyLossPct) {
+    toastParts.push("-" + Math.floor(e.moneyLossPct * 100) + "%");
+  }
+  if (e.fame) toastParts.push("FAME " + (e.fame > 0 ? "+" : "") + e.fame);
+  if (e.skill) toastParts.push("SKILL " + (e.skill > 0 ? "+" : "") + e.skill);
+
+  showEventToast(ev.icon + " " + toastParts.join(" · "));
+  renderAll();
+  saveGame();
+}
+
+// Apply a single event effect object to game state
+function applyEventEffect(effect) {
+  if (!effect) return;
+  if (effect.moneyMult) {
+    gs.money += gs.idleMoneyPerMin * effect.moneyMult;
+  }
+  if (effect.moneyLossPct) {
+    var loss = Math.max(1000, Math.floor(gs.money * effect.moneyLossPct));
+    gs.money = Math.max(0, gs.money - loss);
+  }
+  if (effect.fame) {
+    gs.fame = Math.max(0, gs.fame + effect.fame);
+    checkStageAdvance();
+  }
+  if (effect.skill) {
+    gs.skill = Math.max(0, gs.skill + effect.skill);
+  }
+  if (effect.vibeFull) {
+    gs.vibe = CONFIG.VIBE_MAX;
+  }
+  if (effect.luckyEnhance) {
+    gs.nextEnhanceLucky = true;
+  }
+  if (effect.slumpMs) {
+    gs.slumpUntil = Date.now() + effect.slumpMs;
+  }
+}
+
+// Event-styled toast (gold accent)
+function showEventToast(msg) {
+  var existing = document.querySelector(".game-toast");
+  if (existing) existing.parentNode.removeChild(existing);
+
+  var toast = document.createElement("div");
+  toast.className = "game-toast toast-event";
+  toast.textContent = msg;
+  document.getElementById("game").appendChild(toast);
+
+  requestAnimationFrame(function() {
+    toast.classList.add("toast-visible");
+  });
+
+  setTimeout(function() {
+    toast.classList.remove("toast-visible");
+    setTimeout(function() {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 400);
+  }, 3500);
 }

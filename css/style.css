@@ -1700,3 +1700,40 @@ body {
 .album-bar-rnb        { background: #a78bca; }
 .album-bar-pop        { background: #f0a030; }
 .album-bar-electronic { background: #8ac4e8; }
+
+/* ── Random Event Modal ── */
+.event-modal-box {
+  max-width: 320px;
+  text-align: center;
+  gap: 14px;
+}
+
+.event-modal-icon {
+  font-size: 48px;
+  line-height: 1;
+  margin: 4px auto 0;
+  filter: drop-shadow(0 0 18px rgba(232, 152, 191, 0.4));
+}
+
+.event-modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #efe8f8;
+  letter-spacing: 0.02em;
+}
+
+.event-modal-desc {
+  font-size: 12px;
+  color: #a78bca;
+  line-height: 1.6;
+  padding: 0 6px;
+  white-space: pre-line;
+}
+
+/* ── Event Toast (gold accent, distinct from regular toast) ── */
+.game-toast.toast-event {
+  border-color: rgba(240, 221, 160, 0.45);
+  background: rgba(30, 22, 10, 0.94);
+  color: #f5e8b8;
+  box-shadow: 0 0 24px rgba(240, 221, 160, 0.18);
+}

@@ -30,6 +30,10 @@ const CONFIG = {
   ALBUM_MIN_TRACKS: 5,
   ALBUM_MAX_TRACKS: 10,
   ALBUM_BASE_MONEY: 10000,
+  EVENT_CHECK_INTERVAL: 90000,
+  EVENT_TRIGGER_CHANCE: 0.3,
+  EVENT_UNLOCK_FAME: 10,
+  EVENT_CHOICE_RATIO: 0.3,
 };
 
 // ── Stage Progression ─────────────────────────────────────────────────────
@@ -234,4 +238,62 @@ const ALBUM_NAMES = [
   "유리창", "파랑새", "공터", "계단", "오후의 빛",
   "불면", "첫차", "환승", "새벽 두 시", "우산",
   "서울 시네마", "회현동", "이태원 프리덤", "종로 3가", "한강",
+];
+
+// ── Random Events ──────────────────────────────────────────────────────────
+// Effects are resolved in main.js applyEventEffect().
+// Money effects scale with gs.idleMoneyPerMin to stay balanced at all stages.
+const SIMPLE_EVENTS = [
+  { id: "viral",    icon: "🔥",  name: "바이럴 틱톡",     effect: { moneyMult: 5 } },
+  { id: "radio",    icon: "📻",  name: "라디오 픽업",     effect: { moneyMult: 2, fame: 5 } },
+  { id: "donate",   icon: "💰",  name: "팬 후원",         effect: { moneyMult: 1 } },
+  { id: "inspire",  icon: "💡",  name: "영감 번뜩임",     effect: { skill: 15, vibeFull: true } },
+  { id: "feedback", icon: "🎯",  name: "피드백 굿",       effect: { luckyEnhance: true } },
+  { id: "crash",    icon: "💥",  name: "하드디스크 고장", effect: { moneyLossPct: 0.02 } },
+  { id: "slump",    icon: "🌧️",  name: "슬럼프",          effect: { slumpMs: 30000 } },
+  { id: "burnout",  icon: "😴",  name: "번아웃",          effect: { skill: -10 } },
+];
+
+const CHOICE_EVENTS = [
+  {
+    id: "feature_offer",
+    icon: "🎤",
+    title: "무명 래퍼 피처링 제안",
+    desc: "신예 힙합 래퍼가 네 비트에 피처링하고 싶대. 해볼래?",
+    outcomes: [
+      { chance: 0.6, toast: "곡이 터졌다! 🔥", effect: { moneyMult: 10, fame: 30 } },
+      { chance: 0.4, toast: "반응이 시큰둥...", effect: { fame: -5 } },
+    ],
+  },
+  {
+    id: "shady_label",
+    icon: "📝",
+    title: "정체불명 레이블 계약",
+    desc: "처음 듣는 레이블에서 계약 제안이 왔다. 싸인할래?",
+    outcomes: [
+      { chance: 0.4, toast: "사기였다...", effect: { moneyLossPct: 0.05 } },
+      { chance: 0.4, toast: "그저 그런 계약", effect: { moneyMult: 5 } },
+      { chance: 0.2, toast: "대박 계약! 🎉", effect: { moneyMult: 50, fame: 50 } },
+    ],
+  },
+  {
+    id: "live_show",
+    icon: "🎭",
+    title: "동네 공연 섭외",
+    desc: "소규모 공연장에서 라이브 제안이 왔다. 나갈래?",
+    outcomes: [
+      { chance: 0.7, toast: "무대 성공적!", effect: { fame: 15, skill: 10 } },
+      { chance: 0.3, toast: "망해버린 무대...", effect: { fame: -3 } },
+    ],
+  },
+  {
+    id: "influencer_dm",
+    icon: "📱",
+    title: "인플루언서 DM",
+    desc: "SNS 인플루언서가 네 곡을 쓰고 싶대. 넘겨줄래?",
+    outcomes: [
+      { chance: 0.5, toast: "바이럴 대박!", effect: { moneyMult: 25, fame: 30 } },
+      { chance: 0.5, toast: "정작 안 올림...", effect: {} },
+    ],
+  },
 ];

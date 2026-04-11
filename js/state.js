@@ -18,6 +18,8 @@ function createDefaultState() {
     nextTrackId: 1,
     albums: [],
     nextAlbumId: 1,
+    nextEnhanceLucky: false,
+    slumpUntil: 0,
     // Computed bonuses (recalculated via recalcBonuses)
     clickMoney: CONFIG.BASE_CLICK_MONEY,
     vibePerClick: CONFIG.VIBE_PER_CLICK,
