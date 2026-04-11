@@ -1222,14 +1222,21 @@ function swapActivePet(petId) {
   saveGame();
 }
 
-// Buy feed pack
+// Feed pack price scales with purchase count
+function currentFeedPackPrice() {
+  var n = gs.feedPacksBought || 0;
+  return Math.floor(CONFIG.FEED_PACK_PRICE * Math.pow(1.10, n));
+}
+
 function buyFeedPack() {
-  if (gs.money < CONFIG.FEED_PACK_PRICE) {
-    showToast("자금 부족", true);
+  var price = currentFeedPackPrice();
+  if (gs.money < price) {
+    showToast("자금 부족 (" + formatMoney(price) + " 필요)", true);
     return;
   }
-  gs.money -= CONFIG.FEED_PACK_PRICE;
+  gs.money -= price;
   gs.feed += CONFIG.FEED_PACK_SIZE;
+  gs.feedPacksBought = (gs.feedPacksBought || 0) + 1;
   showToast("💊 사료 +" + CONFIG.FEED_PACK_SIZE);
   renderAll();
   renderCurrentTab();

@@ -634,15 +634,16 @@ function renderPetShopHtml() {
 
   var html = '<div class="section-label" style="margin-top:14px;">🐾 펫 / 사료</div>';
 
-  // Feed pack
-  var canBuyFeed = gs.money >= CONFIG.FEED_PACK_PRICE;
+  // Feed pack — price scales with purchase count
+  var feedPrice = currentFeedPackPrice();
+  var canBuyFeed = gs.money >= feedPrice;
   html += '<div class="action-item" id="buyFeedPackBtn">';
   html += '  <div class="action-icon">💊</div>';
   html += '  <div class="action-body">';
   html += '    <div class="action-name">사료 팩 (×' + CONFIG.FEED_PACK_SIZE + ')</div>';
-  html += '    <div class="action-desc">펫 강화/진화 재료</div>';
+  html += '    <div class="action-desc">구매 ' + (gs.feedPacksBought || 0) + '회 · 살수록 비싸짐</div>';
   html += '  </div>';
-  html += '  <div class="action-cost' + (canBuyFeed ? ' affordable' : '') + '">' + formatMoney(CONFIG.FEED_PACK_PRICE) + '</div>';
+  html += '  <div class="action-cost' + (canBuyFeed ? ' affordable' : '') + '">' + formatMoney(feedPrice) + '</div>';
   html += '</div>';
 
   // Pet purchase items

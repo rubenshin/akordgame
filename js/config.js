@@ -158,15 +158,27 @@ const SYSTEM_UNLOCKS = [
 ];
 
 const UPGRADES = [
-  { id: "click1", name: "비트 작업 강화 I",    desc: "클릭당 +50원",    price: 5000,    effect: { clickBonus: 50 } },
-  { id: "click2", name: "비트 작업 강화 II",   desc: "클릭당 +150원",   price: 20000,   effect: { clickBonus: 150 } },
-  { id: "click3", name: "비트 작업 강화 III",  desc: "클릭당 +500원",   price: 80000,   effect: { clickBonus: 500 } },
-  { id: "click4", name: "비트 작업 강화 IV",   desc: "클릭당 +2,000원", price: 300000,  effect: { clickBonus: 2000 } },
-  { id: "click5", name: "비트 작업 강화 V",    desc: "클릭당 +10,000원",price: 1500000, effect: { clickBonus: 10000 } },
-  { id: "vibe1",  name: "바이브 부스터 I",     desc: "클릭당 Vibe +2",  price: 8000,    effect: { vibeBonus: 2 } },
-  { id: "vibe2",  name: "바이브 부스터 II",    desc: "클릭당 Vibe +5",  price: 50000,   effect: { vibeBonus: 5 } },
-  { id: "fever1", name: "피버 연장 I",         desc: "피버 +4초",       price: 30000,   effect: { feverBonus: 4000 } },
-  { id: "fever2", name: "피버 연장 II",        desc: "피버 +8초",       price: 200000,  effect: { feverBonus: 8000 } },
+  // Click tiers
+  { id: "click1", name: "비트 작업 강화 I",    desc: "클릭당 +50원",         price: 5000,       effect: { clickBonus: 50 } },
+  { id: "click2", name: "비트 작업 강화 II",   desc: "클릭당 +150원",        price: 20000,      effect: { clickBonus: 150 } },
+  { id: "click3", name: "비트 작업 강화 III",  desc: "클릭당 +500원",        price: 80000,      effect: { clickBonus: 500 } },
+  { id: "click4", name: "비트 작업 강화 IV",   desc: "클릭당 +2,000원",      price: 300000,     effect: { clickBonus: 2000 } },
+  { id: "click5", name: "비트 작업 강화 V",    desc: "클릭당 +10,000원",     price: 1500000,    effect: { clickBonus: 10000 } },
+  { id: "click6", name: "비트 작업 강화 VI",   desc: "클릭당 +50,000원",     price: 15000000,   effect: { clickBonus: 50000 } },
+  { id: "click7", name: "비트 작업 강화 VII",  desc: "클릭당 +300,000원",    price: 100000000,  effect: { clickBonus: 300000 } },
+  { id: "click8", name: "비트 작업 강화 VIII", desc: "클릭당 +2,000,000원",  price: 1000000000, effect: { clickBonus: 2000000 } },
+  // Idle tiers (new upgrade type)
+  { id: "idle1",  name: "자동 수익 강화 I",    desc: "자동 +2,000원/분",      price: 5000000,   effect: { idleBonus: 2000 } },
+  { id: "idle2",  name: "자동 수익 강화 II",   desc: "자동 +30,000원/분",     price: 50000000,  effect: { idleBonus: 30000 } },
+  { id: "idle3",  name: "자동 수익 강화 III",  desc: "자동 +500,000원/분",    price: 500000000, effect: { idleBonus: 500000 } },
+  // Vibe tiers
+  { id: "vibe1",  name: "바이브 부스터 I",     desc: "클릭당 Vibe +2",       price: 8000,       effect: { vibeBonus: 2 } },
+  { id: "vibe2",  name: "바이브 부스터 II",    desc: "클릭당 Vibe +5",       price: 50000,      effect: { vibeBonus: 5 } },
+  { id: "vibe3",  name: "바이브 부스터 III",   desc: "클릭당 Vibe +10",      price: 50000000,   effect: { vibeBonus: 10 } },
+  // Fever tiers
+  { id: "fever1", name: "피버 연장 I",         desc: "피버 +4초",            price: 30000,      effect: { feverBonus: 4000 } },
+  { id: "fever2", name: "피버 연장 II",        desc: "피버 +8초",            price: 200000,     effect: { feverBonus: 8000 } },
+  { id: "fever3", name: "피버 연장 III",       desc: "피버 +15초",           price: 300000000,  effect: { feverBonus: 15000 } },
 ];
 
 const TRACK_NAMES = {

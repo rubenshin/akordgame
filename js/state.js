@@ -25,6 +25,7 @@ function createDefaultState() {
     ownedPets: [],          // [{ id, stage, level }]
     activePetId: null,
     feed: 0,
+    feedPacksBought: 0,
     evolutionStones: 0,
     // Computed bonuses (recalculated via recalcBonuses)
     clickMoney: CONFIG.BASE_CLICK_MONEY,
@@ -49,6 +50,7 @@ let gs = createDefaultState();
 
 function recalcBonuses() {
   let clickBonus = 0;
+  let idleBonus = 0;
   let clickMult = 1;
   let idleMult = 1;
   let allMult = 1;
@@ -77,6 +79,7 @@ function recalcBonuses() {
     if (!upg) return;
     var e = upg.effect;
     if (e.clickBonus) clickBonus += e.clickBonus;
+    if (e.idleBonus)  idleBonus  += e.idleBonus;
     if (e.vibeBonus)  vibeBonus  += e.vibeBonus;
     if (e.feverBonus) feverBonus += e.feverBonus;
   });
@@ -138,7 +141,7 @@ function recalcBonuses() {
   gs.clickMoney        = (CONFIG.BASE_CLICK_MONEY + clickBonus) * clickMult * allMult;
   gs.vibePerClick      = CONFIG.VIBE_PER_CLICK + vibeBonus;
   gs.feverDuration     = CONFIG.FEVER_DURATION + feverBonus;
-  gs.idleMoneyPerMin   = CONFIG.BASE_IDLE_MONEY * idleMult * allMult;
+  gs.idleMoneyPerMin   = (CONFIG.BASE_IDLE_MONEY + idleBonus) * idleMult * allMult;
   gs.trackQualityBonus = trackBonus;
   gs.skillPerTrack     = skillPerTrack;
   gs.enhanceSuccessRate = CONFIG.ENHANCE_SUCCESS_RATE + enhanceBonus;
