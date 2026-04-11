@@ -99,7 +99,10 @@ function recalcBonuses() {
   gs.skillPerTrack     = skillPerTrack;
   gs.enhanceSuccessRate = CONFIG.ENHANCE_SUCCESS_RATE + enhanceBonus;
   gs.allMultiplier     = allMult;
-  gs.trackCost         = CONFIG.BASE_TRACK_COST * trackCostMult;
+  // Track cost scales with total tracks ever made.
+  // Base × 1.04^n — gentle early, steep late. Studio discount applies after.
+  var tracksMade = (gs.nextTrackId || 1) - 1;
+  gs.trackCost         = Math.floor(CONFIG.BASE_TRACK_COST * Math.pow(CONFIG.TRACK_COST_GROWTH, tracksMade) * trackCostMult);
   gs.baseQuality       = baseQuality;
   gs.enhanceCost       = Math.max(1, CONFIG.ENHANCE_SKILL_COST - enhanceCostReduce);
   gs.releaseBonus      = releaseBonus;

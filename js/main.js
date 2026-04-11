@@ -310,6 +310,7 @@ function makeTrack() {
   gs.skill += 2 + gs.skillPerTrack;
 
   gs.tracks.push(track);
+  recalcBonuses();     // update trackCost for next purchase
   renderAll();
   renderCurrentTab();
 }
