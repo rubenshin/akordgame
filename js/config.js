@@ -192,36 +192,43 @@ const TRACK_NAMES = {
 // Tracks pull from these pools. The type is determined by which pool
 // the song came from — players don't see the type until after album release.
 // Music-literate players will recognize songs and cluster them correctly.
-// NOTE: Songs by collab artists (Kendrick, Frank Ocean, Weeknd, Daniel Caesar,
-// Dua Lipa, Kaytranada, DEAN, Beenzino) are intentionally excluded here —
-// those are exclusive to the collab system (see COLLAB_SONG_POOL).
+// NOTE: Collab-exclusive artists (Kendrick, Frank Ocean, Weeknd, Daniel Caesar,
+// Dua Lipa, Kaytranada, DEAN) excluded here — those are only obtainable via
+// collab. Beenzino is BOTH in collab (5 specific songs) and general pool
+// (different songs) because user wants many Beenzino tracks.
 const SONG_POOL = {
   hiphop: [
-    // International
+    // Classic hip-hop icons
     "N.Y. State of Mind", "Juicy", "99 Problems", "Lose Yourself",
     "SICKO MODE", "goosebumps", "Stronger", "Jesus Walks", "Power",
-    "God's Plan", "Started From The Bottom", "California Love", "Changes",
-    "Still D.R.E.", "The Next Episode", "Gin and Juice", "In Da Club",
-    "Ms. Jackson", "C.R.E.A.M.", "Mask Off", "No Role Modelz",
-    // Korean (no Beenzino — collab only)
-    "Dali, Van, Picasso", "Time Travel", "January", "이사짐센터",
-    "Break", "Fly", "초인", "BAAAM", "Ring My Bell",
-    "The Anecdote", "나를 책임져", "111%", "Monster", "자화상",
+    "God's Plan", "California Love", "Still D.R.E.", "The Next Episode",
+    "In Da Club", "Ms. Jackson", "C.R.E.A.M.", "Mask Off",
+    // Tyler, the Creator
+    "EARFQUAKE", "See You Again", "Yonkers", "WUSYANAME", "LUMBERJACK",
+    "CORSO", "NEW MAGIC WAND", "Who Dat Boy", "I THINK", "NOID",
+    // Beenzino (extra — not in collab pool)
+    "Dali, Van, Picasso", "Time Travel", "January", "이사짐센터", "Break",
+    "Aqua Man", "Up All Night", "Boogie On & On", "24:26", "We Are Going To",
+    // Korean hip-hop icons
+    "Fly", "초인", "BAAAM", "Ring My Bell", "The Anecdote",
+    "나를 책임져", "111%", "Monster", "자화상",
   ],
   rnb: [
-    // International (no Frank Ocean / Daniel Caesar — collab only)
-    "Peaches", "Adorn", "Sure Thing", "Come Through and Chill", "Good Days",
-    "Drew Barrymore", "Location", "Talk", "Focus", "W.A.Y.S.",
-    "Heartbreak Anniversary", "All Mine", "Ex-Factor", "Lady", "On & On",
+    // International icons
+    "Peaches", "Adorn", "Sure Thing", "Good Days", "Drew Barrymore",
+    "Location", "Heartbreak Anniversary", "Ex-Factor", "Lady", "On & On",
     "Pretty Wings", "Redbone", "Bad Habit", "Snooze", "Leave The Door Open",
-    "Kill Bill", "River", "Smokin Out The Window",
-    // Korean (no DEAN — collab only)
+    "Kill Bill", "Smokin Out The Window",
+    // 검정치마 (The Black Skirts) — moved here from electronic, expanded
+    "Everything", "Antifreeze", "로맨티스트", "기다린 만큼 더",
+    "Hollywood", "International Love Song", "Don't You Worry Baby (I'm Only Swimming)",
+    "나랑 아니면", "Teen Troubles", "EVERYTHING",
+    // Korean R&B / Soul
     "Beautiful", "잊어버리지마", "Lay Back", "Oasis", "Hug Me",
-    "어른 아이", "Dayfly", "Make Up", "너를 만나", "비도 오고 그래서",
-    "Don't Know You", "모든 날, 모든 순간",
+    "Make Up", "너를 만나", "비도 오고 그래서", "Don't Know You", "모든 날, 모든 순간",
   ],
   pop: [
-    // International (no The Weeknd / Dua Lipa — collab only)
+    // International
     "As It Was", "Watermelon Sugar", "Anti-Hero", "Cruel Summer",
     "7 rings", "thank u, next", "Bad Guy", "Happier Than Ever",
     "drivers license", "good 4 u", "Shape of You", "Rolling in the Deep",
@@ -234,16 +241,18 @@ const SONG_POOL = {
     "Spring Day", "Next Level", "Tomboy", "How You Like That", "Psycho",
   ],
   electronic: [
-    // International (no Kaytranada — collab only)
+    // Daft Punk — expanded
     "One More Time", "Around the World", "Get Lucky", "Harder Better Faster Stronger",
-    "Instant Crush", "Strobe", "Ghosts 'n' Stuff", "Clarity", "Summer",
-    "Feel So Close", "Never Be Like You", "Say It", "Kerala", "Migration",
-    "Awake", "Midnight City", "Outro", "Latch", "White Noise",
-    "Say My Name", "A Moment Apart", "Shelter", "Goodbye To A World", "Avril 14th",
-    // Korean / indie electronic
-    "Everything", "Antifreeze", "로맨티스트", "TOMBOY", "Wi Ing Wi Ing",
-    "Gondry", "Citizen Kane", "60's Cardin", "Pacific", "Paint It Gold",
-    "Disco Elevator", "Tour", "New Day", "와리가리", "기다린 만큼 더",
+    "Instant Crush", "Da Funk", "Technologic", "Digital Love", "Something About Us",
+    "Aerodynamic", "Robot Rock", "Voyager", "Veridis Quo", "Lose Yourself to Dance",
+    // Electronic icons
+    "Strobe", "Ghosts 'n' Stuff", "Clarity", "Summer", "Feel So Close",
+    "Never Be Like You", "Kerala", "Migration", "Midnight City",
+    "Latch", "White Noise", "Say My Name", "A Moment Apart", "Shelter",
+    "Goodbye To A World", "Avril 14th",
+    // Korean / indie electronic (검정치마 moved to rnb)
+    "TOMBOY", "Wi Ing Wi Ing", "Gondry", "Citizen Kane", "60's Cardin",
+    "Pacific", "Paint It Gold", "Disco Elevator", "Tour", "와리가리",
   ],
 };
 
