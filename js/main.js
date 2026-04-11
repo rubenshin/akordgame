@@ -1329,8 +1329,8 @@ function doCollab(artistId, forceType) {
   if (!gs.collabCooldowns) gs.collabCooldowns = {};
   gs.collabCooldowns[artistId] = Date.now() + artist.cooldownMs;
 
-  // Pick song name from that type's pool
-  var pool = SONG_POOL[trackType];
+  // Pick song name from artist's own collab song pool
+  var pool = COLLAB_SONG_POOL[artistId] || SONG_POOL[trackType];
   var baseName = pool[Math.floor(Math.random() * pool.length)];
   var trackName = baseName + " (feat. " + artist.name + ")";
 

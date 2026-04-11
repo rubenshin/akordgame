@@ -441,6 +441,68 @@ const PET_EVOLVE_COSTS = [
 // ── Collab System ──────────────────────────────────────────────────────────
 // Pay to instantly create a high-quality track with a featured artist.
 // Cooldown prevents spam. Icon tier (Frank Ocean) lets player pick type.
+
+// Per-artist song pool (real songs the artist was featured on or is known for).
+// Randomly picked on collab to make every collab feel authentic.
+const COLLAB_SONG_POOL = {
+  beenzino: [
+    "Aqua Man",
+    "Dali, Van, Picasso",
+    "Boogie On & On",
+    "You Ain't Know",
+    "Nowitzki",
+  ],
+  dean: [
+    "Instagram",
+    "Bonnie & Clyde",
+    "Pour Up",
+    "Come Over",
+    "Dayfly",
+  ],
+  dua_lipa: [
+    "One Kiss",
+    "Prisoner",
+    "Sweetest Pie",
+    "Levitating",
+    "Hallucinate",
+  ],
+  kaytranada: [
+    "10%",
+    "Intimidated",
+    "Freefall",
+    "Lite Spots",
+    "Taste",
+  ],
+  kendrick: [
+    "Bad Blood",
+    "Goosebumps",
+    "All The Stars",
+    "Don't Wanna Know",
+    "Pray For Me",
+  ],
+  daniel_caesar: [
+    "Peaches",
+    "Best Part",
+    "Love Again",
+    "Get You",
+    "Japanese Denim",
+  ],
+  the_weeknd: [
+    "Love Me Harder",
+    "Lust for Life",
+    "Pray For Me",
+    "Die For You",
+    "Save Your Tears",
+  ],
+  frank_ocean: [
+    "No Church in the Wild",
+    "Oceans",
+    "Slide",
+    "Pink Matter",
+    "Pyramids",
+  ],
+};
+
 const COLLAB_ARTISTS = [
   // Rising — 5천만원, 5분쿨, +30
   { id: "beenzino",   name: "Beenzino",   tier: "rising", type: "hiphop",     cost: 50000000, cooldownMs: 300000, baseQuality: 30 },
