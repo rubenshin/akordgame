@@ -35,6 +35,12 @@ const CONFIG = {
   EVENT_UNLOCK_FAME: 10,
   EVENT_CHOICE_RATIO: 0.3,
   RELIC_UNLOCK_FAME: 100,
+  PET_UNLOCK_FAME: 200,
+  FEED_AUTO_INTERVAL: 300000,
+  FEED_PACK_SIZE: 10,
+  FEED_PACK_PRICE: 50000,
+  MU_PRICE: 1000000000,
+  MU_STONES: 5,
 };
 
 // ── Stage Progression ─────────────────────────────────────────────────────
@@ -342,4 +348,79 @@ const RELICS = [
   // Legendary (2)
   { id: "grammy_trophy",     rarity: "legendary", icon: "🏆", name: "그래미 트로피",    desc: "Fame 획득 ×2",    effect: { fameMult: 2 } },
   { id: "hall_of_fame_badge", rarity: "legendary", icon: "🥇", name: "명예의 전당 뱃지", desc: "전체 수익 ×2",    effect: { allMult: 2 } },
+];
+
+// ── Pet System ─────────────────────────────────────────────────────────────
+// Pets are bought from shop (money), enhanced with feed, evolved with stones.
+// Only one pet is active at a time (gs.activePetId). Mu is the easter-egg
+// legendary — no evolution, no leveling, just pure power.
+const PETS = [
+  {
+    id: "titan",
+    imgPrefix: "mon",
+    role: "clickMult",
+    buyPrice: 30000000,
+    stages: [
+      { name: "하드힛",        baseClickMult: 1.3 },
+      { name: "파워블로우",     baseClickMult: 2.0 },
+      { name: "타이탄 피스트",  baseClickMult: 3.0 },
+    ],
+  },
+  {
+    id: "fire",
+    imgPrefix: "monkey",
+    role: "fameMult",
+    buyPrice: 40000000,
+    stages: [
+      { name: "스파크 몽",    baseFameMult: 1.3 },
+      { name: "파이어 몽키",  baseFameMult: 1.8 },
+      { name: "인페르노",     baseFameMult: 2.5 },
+    ],
+  },
+  {
+    id: "aura",
+    imgPrefix: "cat",
+    role: "quality",
+    buyPrice: 50000000,
+    stages: [
+      { name: "파동 캣",       baseTrackBonus: 3,  baseReleaseBonus: 0.05 },
+      { name: "아우라 파이터", baseTrackBonus: 8,  baseReleaseBonus: 0.10 },
+      { name: "웨이브 마스터", baseTrackBonus: 15, baseReleaseBonus: 0.20 },
+    ],
+  },
+  {
+    id: "cloud",
+    imgPrefix: "bird",
+    role: "idleMult",
+    buyPrice: 60000000,
+    stages: [
+      { name: "구름이",     baseIdleMult: 1.4 },
+      { name: "스트라토",   baseIdleMult: 2.0 },
+      { name: "스카이 로드", baseIdleMult: 3.0 },
+    ],
+  },
+  {
+    id: "mu",
+    imgPrefix: "legend",
+    role: "legendary",
+    buyPrice: 1000000000,
+    stonesRequired: 5,
+    stages: [
+      { name: "뮤", baseAllMult: 5 },
+    ],
+  },
+];
+
+// Feed bonus per album grade (given on release)
+const ALBUM_FEED_BONUS = {
+  "E": 0, "C": 2, "B": 5, "B+": 5, "A": 10, "A+": 10, "S": 20, "SSS": 50,
+};
+
+// Evolution stones awarded on stage advance (key = new stage)
+const STAGE_STONE_REWARD = { 2: 2, 3: 2, 4: 3, 5: 3 };
+
+// Evolution costs (lv10 → next stage lv1)
+const PET_EVOLVE_COSTS = [
+  { money: 50000000,  feed: 30, stones: 1 },  // 0 → 1
+  { money: 200000000, feed: 50, stones: 2 },  // 1 → 2
 ];

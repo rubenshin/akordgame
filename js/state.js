@@ -22,6 +22,10 @@ function createDefaultState() {
     slumpUntil: 0,
     ownedRelics: [],
     fameMultiplier: 1,
+    ownedPets: [],          // [{ id, stage, level }]
+    activePetId: null,
+    feed: 0,
+    evolutionStones: 0,
     // Computed bonuses (recalculated via recalcBonuses)
     clickMoney: CONFIG.BASE_CLICK_MONEY,
     vibePerClick: CONFIG.VIBE_PER_CLICK,
@@ -114,6 +118,22 @@ function recalcBonuses() {
     if (e.vibeBonus)     vibeBonus    += e.vibeBonus;
     if (e.fameMult)      fameMult     *= e.fameMult;
   });
+
+  // Apply active pet effect (only one pet active at a time).
+  if (gs.activePetId) {
+    var ownedPet = (gs.ownedPets || []).find(function(p) { return p.id === gs.activePetId; });
+    var petDef = PETS.find(function(p) { return p.id === gs.activePetId; });
+    if (ownedPet && petDef && petDef.stages[ownedPet.stage]) {
+      var stageDef = petDef.stages[ownedPet.stage];
+      var levelBonus = 1 + (ownedPet.level - 1) * 0.1; // 1.0 ~ 1.9
+      if (stageDef.baseClickMult)    clickMult *= stageDef.baseClickMult * levelBonus;
+      if (stageDef.baseIdleMult)     idleMult  *= stageDef.baseIdleMult  * levelBonus;
+      if (stageDef.baseFameMult)     fameMult  *= stageDef.baseFameMult  * levelBonus;
+      if (stageDef.baseAllMult)      allMult   *= stageDef.baseAllMult;  // Mu has no level
+      if (stageDef.baseTrackBonus)   trackBonus   += Math.floor(stageDef.baseTrackBonus * levelBonus);
+      if (stageDef.baseReleaseBonus) releaseBonus += stageDef.baseReleaseBonus * levelBonus;
+    }
+  }
 
   gs.clickMoney        = (CONFIG.BASE_CLICK_MONEY + clickBonus) * clickMult * allMult;
   gs.vibePerClick      = CONFIG.VIBE_PER_CLICK + vibeBonus;

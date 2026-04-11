@@ -90,6 +90,7 @@ document.addEventListener("DOMContentLoaded", function() {
   setInterval(idleTick, CONFIG.IDLE_INTERVAL);
   setInterval(saveGame, CONFIG.AUTO_SAVE_INTERVAL);
   setInterval(tickRandomEvent, CONFIG.EVENT_CHECK_INTERVAL);
+  setInterval(tickFeedAuto, CONFIG.FEED_AUTO_INTERVAL);
 });
 
 // ── Character click ─────────────────────────────────────────────────────────
@@ -211,6 +212,21 @@ function onPanelClick(e) {
     if (relic) openRelicDropModal(relic, "view");
     return;
   }
+
+  // Pet buttons
+  var petBuy = e.target.closest("[data-pet-buy]");
+  if (petBuy) { buyPet(petBuy.dataset.petBuy); return; }
+
+  var petEnh = e.target.closest("[data-pet-enhance]");
+  if (petEnh) { enhancePet(petEnh.dataset.petEnhance); return; }
+
+  var petEvo = e.target.closest("[data-pet-evolve]");
+  if (petEvo) { evolvePet(petEvo.dataset.petEvolve); return; }
+
+  var petSwap = e.target.closest("[data-pet-swap]");
+  if (petSwap) { swapActivePet(petSwap.dataset.petSwap); return; }
+
+  if (e.target.closest("#buyFeedPackBtn")) { buyFeedPack(); return; }
 
   // Tracks/Albums sub-toggle
   var subBtn = e.target.closest("[data-tracks-sub]");
@@ -440,7 +456,16 @@ function checkStageAdvance() {
     (function(stageId, d) {
       setTimeout(function() {
         gs.currentStage = stageId;
+        // Award evolution stones for the new stage
+        var stoneGain = STAGE_STONE_REWARD[stageId] || 0;
+        if (stoneGain > 0) {
+          gs.evolutionStones += stoneGain;
+          setTimeout(function() {
+            showToast("💎 진화석 +" + stoneGain + " 획득");
+          }, 1500);
+        }
         playStageAdvanceAnimation(stageId);
+        renderAll();
         saveGame();
       }, d);
     })(next, delay);
@@ -739,6 +764,10 @@ function createAlbum(trackIds) {
   gs.fame  += fameGain;
   gs.albums.push(album);
 
+  // Feed bonus for the pet system (unlocked or not — banked for later)
+  var feedBonus = ALBUM_FEED_BONUS[result.grade] || 0;
+  if (feedBonus > 0) gs.feed += feedBonus;
+
   showToast("💿 [" + album.grade + "] " + album.name + " 발매! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain));
 
   renderAll();
@@ -1027,4 +1056,182 @@ function openRelicDropModal(relic, mode) {
 function closeRelicDropModal() {
   document.getElementById("relicDropModal").classList.add("hidden");
   activeRelicDrop = null;
+}
+
+// ── Pet System ──────────────────────────────────────────────────────────────
+// Auto feed tick — gives +1 feed every FEED_AUTO_INTERVAL
+function tickFeedAuto() {
+  if (gs.fame < CONFIG.PET_UNLOCK_FAME) return;
+  gs.feed += 1;
+  renderAll();
+  if (currentTab === "studio" || currentTab === "shop") renderCurrentTab();
+}
+
+// Lookup helpers
+function findPetDef(id) {
+  return PETS.find(function(p) { return p.id === id; });
+}
+function findOwnedPet(id) {
+  return (gs.ownedPets || []).find(function(p) { return p.id === id; });
+}
+
+// Compute the current effective stats for a pet instance (for display)
+function describePetEffect(ownedPet) {
+  var def = findPetDef(ownedPet.id);
+  if (!def) return "";
+  var stageDef = def.stages[ownedPet.stage];
+  var lvBonus = 1 + (ownedPet.level - 1) * 0.1;
+  var parts = [];
+  if (stageDef.baseClickMult)    parts.push("클릭 수익 ×" + (stageDef.baseClickMult * lvBonus).toFixed(2));
+  if (stageDef.baseIdleMult)     parts.push("자동 수익 ×" + (stageDef.baseIdleMult * lvBonus).toFixed(2));
+  if (stageDef.baseFameMult)     parts.push("Fame ×" + (stageDef.baseFameMult * lvBonus).toFixed(2));
+  if (stageDef.baseAllMult)      parts.push("전체 수익 ×" + stageDef.baseAllMult.toFixed(1));
+  if (stageDef.baseTrackBonus)   parts.push("퀄리티 +" + Math.floor(stageDef.baseTrackBonus * lvBonus));
+  if (stageDef.baseReleaseBonus) parts.push("발매성공 +" + Math.floor(stageDef.baseReleaseBonus * lvBonus * 100) + "%");
+  return parts.join(" · ");
+}
+
+// Cost for next level (level 1→2 uses L=1, etc.)
+function petLevelUpCost(ownedPet) {
+  var L = ownedPet.level;  // current level
+  return {
+    money: 1000000 * L * (ownedPet.stage + 1),
+    feed:  3 * L,
+  };
+}
+
+// Cost to evolve from current stage to next stage
+function petEvolveCost(ownedPet) {
+  return PET_EVOLVE_COSTS[ownedPet.stage] || null;
+}
+
+// Buy a new pet (first-time acquisition)
+function buyPet(petId) {
+  var def = findPetDef(petId);
+  if (!def) return;
+  if (findOwnedPet(petId)) {
+    showToast("이미 보유한 펫입니다", true);
+    return;
+  }
+  if (gs.money < def.buyPrice) {
+    showToast("자금 부족 (" + formatMoney(def.buyPrice) + " 필요)", true);
+    return;
+  }
+  if (def.stonesRequired && gs.evolutionStones < def.stonesRequired) {
+    showToast("진화석 " + def.stonesRequired + "개 필요", true);
+    return;
+  }
+
+  gs.money -= def.buyPrice;
+  if (def.stonesRequired) gs.evolutionStones -= def.stonesRequired;
+
+  gs.ownedPets.push({ id: petId, stage: 0, level: 1 });
+
+  // Auto-equip if no active pet
+  if (!gs.activePetId) gs.activePetId = petId;
+
+  recalcBonuses();
+  showToast("🐾 " + def.stages[0].name + " 획득!");
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// Enhance (level up) — same stage
+function enhancePet(petId) {
+  var owned = findOwnedPet(petId);
+  if (!owned) return;
+  if (owned.level >= 10) {
+    showToast("레벨 MAX — 진화 필요", true);
+    return;
+  }
+  var cost = petLevelUpCost(owned);
+  if (gs.money < cost.money) {
+    showToast("자금 부족 (" + formatMoney(cost.money) + " 필요)", true);
+    return;
+  }
+  if (gs.feed < cost.feed) {
+    showToast("사료 부족 (" + cost.feed + "개 필요)", true);
+    return;
+  }
+
+  gs.money -= cost.money;
+  gs.feed  -= cost.feed;
+  owned.level += 1;
+
+  recalcBonuses();
+  showToast("⚡ 강화 성공! Lv " + owned.level);
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// Evolve — stage up
+function evolvePet(petId) {
+  var owned = findOwnedPet(petId);
+  var def = findPetDef(petId);
+  if (!owned || !def) return;
+  if (def.id === "mu") {
+    showToast("뮤는 진화할 수 없습니다", true);
+    return;
+  }
+  if (owned.stage >= def.stages.length - 1) {
+    showToast("이미 최종 진화", true);
+    return;
+  }
+  if (owned.level < 10) {
+    showToast("레벨 10 필요", true);
+    return;
+  }
+
+  var cost = petEvolveCost(owned);
+  if (!cost) return;
+  if (gs.money < cost.money) {
+    showToast("자금 부족 (" + formatMoney(cost.money) + " 필요)", true);
+    return;
+  }
+  if (gs.feed < cost.feed) {
+    showToast("사료 부족 (" + cost.feed + "개 필요)", true);
+    return;
+  }
+  if (gs.evolutionStones < cost.stones) {
+    showToast("진화석 " + cost.stones + "개 필요", true);
+    return;
+  }
+
+  gs.money -= cost.money;
+  gs.feed  -= cost.feed;
+  gs.evolutionStones -= cost.stones;
+  owned.stage += 1;
+  owned.level = 1;
+
+  recalcBonuses();
+  showToast("✨ 진화! " + def.stages[owned.stage].name);
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// Swap active pet
+function swapActivePet(petId) {
+  if (!findOwnedPet(petId)) return;
+  gs.activePetId = petId;
+  recalcBonuses();
+  renderAll();
+  renderCurrentTab();
+  saveGame();
+}
+
+// Buy feed pack
+function buyFeedPack() {
+  if (gs.money < CONFIG.FEED_PACK_PRICE) {
+    showToast("자금 부족", true);
+    return;
+  }
+  gs.money -= CONFIG.FEED_PACK_PRICE;
+  gs.feed += CONFIG.FEED_PACK_SIZE;
+  showToast("💊 사료 +" + CONFIG.FEED_PACK_SIZE);
+  renderAll();
+  renderCurrentTab();
+  saveGame();
 }

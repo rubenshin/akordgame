@@ -49,6 +49,20 @@ function renderMoney() {
 function renderStats() {
   document.getElementById("fameVal").textContent = Math.floor(gs.fame);
   document.getElementById("skillVal").textContent = Math.floor(gs.skill);
+
+  // Pet resource chips — only visible after pet unlock
+  var petUnlocked = gs.fame >= CONFIG.PET_UNLOCK_FAME;
+  var feedStat = document.getElementById("feedStat");
+  var stoneStat = document.getElementById("stoneStat");
+  if (petUnlocked) {
+    feedStat.classList.remove("hidden");
+    stoneStat.classList.remove("hidden");
+    document.getElementById("feedVal").textContent = gs.feed;
+    document.getElementById("stoneVal").textContent = gs.evolutionStones;
+  } else {
+    feedStat.classList.add("hidden");
+    stoneStat.classList.add("hidden");
+  }
 }
 
 function renderVibe() {
@@ -142,6 +156,11 @@ function renderStudioTab() {
     html += '</div>';
   }
 
+  // Pet section (Fame 200+)
+  if (gs.fame >= CONFIG.PET_UNLOCK_FAME) {
+    html += renderPetSectionHtml();
+  }
+
   // Relic collection section
   if (gs.fame >= CONFIG.RELIC_UNLOCK_FAME) {
     html += '<div class="section-label" style="margin-top:14px;">🏺 렐릭 컬렉션 <span class="relic-count">' + (gs.ownedRelics || []).length + ' / ' + RELICS.length + '</span></div>';
@@ -191,6 +210,7 @@ function renderShopTab() {
   });
 
   html += '</div>';
+  html += renderPetShopHtml();
   el.innerHTML = html;
 }
 
@@ -520,4 +540,145 @@ function showStageToast(stage) {
       if (toast.parentNode) toast.parentNode.removeChild(toast);
     }, 500);
   }, 2800);
+}
+
+// ── Pet Section Rendering ──────────────────────────────────────────────────
+function petImgSrc(petDef, stage) {
+  return "assets/pets/" + petDef.imgPrefix + "_" + (stage + 1) + ".webp";
+}
+
+function renderPetSectionHtml() {
+  var html = '';
+  html += '<div class="section-label" style="margin-top:14px;">🐾 펫 <span class="pet-resource-chip">💊 ' + gs.feed + '</span> <span class="pet-resource-chip">💎 ' + gs.evolutionStones + '</span></div>';
+
+  // Active pet card
+  if (gs.activePetId) {
+    var active = gs.ownedPets.find(function(p) { return p.id === gs.activePetId; });
+    var def = PETS.find(function(p) { return p.id === gs.activePetId; });
+    if (active && def) {
+      var stageDef = def.stages[active.stage];
+      var lvBonus = 1 + (active.level - 1) * 0.1;
+      var effectText = describePetEffectUi(active);
+
+      html += '<div class="pet-active-card">';
+      html += '  <img class="pet-img" src="' + petImgSrc(def, active.stage) + '" alt="' + stageDef.name + '"/>';
+      html += '  <div class="pet-info">';
+      html += '    <div class="pet-name">' + stageDef.name + '</div>';
+      html += '    <div class="pet-level">Lv ' + active.level + (def.id === "mu" ? " · 전설" : " / 10") + '</div>';
+      html += '    <div class="pet-effect">' + effectText + '</div>';
+      html += '  </div>';
+      html += '</div>';
+
+      // Action buttons (skip for Mu)
+      if (def.id !== "mu") {
+        html += '<div class="pet-actions">';
+        if (active.level < 10) {
+          var lvCost = { money: 1000000 * active.level * (active.stage + 1), feed: 3 * active.level };
+          var canEnh = gs.money >= lvCost.money && gs.feed >= lvCost.feed;
+          html += '  <button class="pet-btn pet-btn-enhance' + (canEnh ? '' : ' disabled') + '" data-pet-enhance="' + def.id + '">';
+          html += '    강화 Lv ' + (active.level + 1) + '<br><span class="pet-btn-cost">' + formatMoney(lvCost.money) + ' + 💊 ' + lvCost.feed + '</span>';
+          html += '  </button>';
+        } else if (active.stage < def.stages.length - 1) {
+          var evCost = PET_EVOLVE_COSTS[active.stage];
+          var canEvo = gs.money >= evCost.money && gs.feed >= evCost.feed && gs.evolutionStones >= evCost.stones;
+          html += '  <button class="pet-btn pet-btn-evolve' + (canEvo ? '' : ' disabled') + '" data-pet-evolve="' + def.id + '">';
+          html += '    ✨ 진화<br><span class="pet-btn-cost">' + formatMoney(evCost.money) + ' + 💊 ' + evCost.feed + ' + 💎 ' + evCost.stones + '</span>';
+          html += '  </button>';
+        } else {
+          html += '  <div class="pet-maxed">최종 진화 완료</div>';
+        }
+        html += '</div>';
+      }
+    }
+  } else {
+    html += '<div class="pet-empty">아직 펫이 없습니다. SHOP에서 구매하세요.</div>';
+  }
+
+  // Owned pets grid (for swapping)
+  if ((gs.ownedPets || []).length > 1) {
+    html += '<div class="pet-swap-label">보유 펫 (탭해서 교체)</div>';
+    html += '<div class="pet-swap-row">';
+    gs.ownedPets.forEach(function(owned) {
+      var def = PETS.find(function(p) { return p.id === owned.id; });
+      if (!def) return;
+      var isActive = owned.id === gs.activePetId;
+      html += '<div class="pet-swap-cell' + (isActive ? ' active' : '') + '" data-pet-swap="' + owned.id + '">';
+      html += '  <img class="pet-swap-img" src="' + petImgSrc(def, owned.stage) + '"/>';
+      html += '  <div class="pet-swap-lv">Lv ' + owned.level + '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+
+  return html;
+}
+
+function describePetEffectUi(ownedPet) {
+  var def = PETS.find(function(p) { return p.id === ownedPet.id; });
+  if (!def) return "";
+  var stageDef = def.stages[ownedPet.stage];
+  var lvBonus = 1 + (ownedPet.level - 1) * 0.1;
+  var parts = [];
+  if (stageDef.baseClickMult)    parts.push("클릭 ×" + (stageDef.baseClickMult * lvBonus).toFixed(2));
+  if (stageDef.baseIdleMult)     parts.push("자동 ×" + (stageDef.baseIdleMult * lvBonus).toFixed(2));
+  if (stageDef.baseFameMult)     parts.push("Fame ×" + (stageDef.baseFameMult * lvBonus).toFixed(2));
+  if (stageDef.baseAllMult)      parts.push("전체 ×" + stageDef.baseAllMult.toFixed(1));
+  if (stageDef.baseTrackBonus)   parts.push("퀄리티 +" + Math.floor(stageDef.baseTrackBonus * lvBonus));
+  if (stageDef.baseReleaseBonus) parts.push("발매 +" + Math.floor(stageDef.baseReleaseBonus * lvBonus * 100) + "%");
+  return parts.join(" · ");
+}
+
+// ── SHOP Tab: Pet & Feed Section ────────────────────────────────────────────
+function renderPetShopHtml() {
+  if (gs.fame < CONFIG.PET_UNLOCK_FAME) return '';
+
+  var html = '<div class="section-label" style="margin-top:14px;">🐾 펫 / 사료</div>';
+
+  // Feed pack
+  var canBuyFeed = gs.money >= CONFIG.FEED_PACK_PRICE;
+  html += '<div class="action-item" id="buyFeedPackBtn">';
+  html += '  <div class="action-icon">💊</div>';
+  html += '  <div class="action-body">';
+  html += '    <div class="action-name">사료 팩 (×' + CONFIG.FEED_PACK_SIZE + ')</div>';
+  html += '    <div class="action-desc">펫 강화/진화 재료</div>';
+  html += '  </div>';
+  html += '  <div class="action-cost' + (canBuyFeed ? ' affordable' : '') + '">' + formatMoney(CONFIG.FEED_PACK_PRICE) + '</div>';
+  html += '</div>';
+
+  // Pet purchase items
+  PETS.forEach(function(def) {
+    var owned = (gs.ownedPets || []).some(function(p) { return p.id === def.id; });
+    if (owned) return;
+
+    var canBuy = gs.money >= def.buyPrice;
+    var stonesOk = !def.stonesRequired || gs.evolutionStones >= def.stonesRequired;
+    var affordable = canBuy && stonesOk;
+    var costLabel = formatMoney(def.buyPrice);
+    if (def.stonesRequired) costLabel += ' + 💎 ' + def.stonesRequired;
+
+    var isLegend = def.id === "mu";
+
+    html += '<div class="action-item pet-shop-item' + (isLegend ? ' legend' : '') + '" data-pet-buy="' + def.id + '">';
+    html += '  <img class="pet-shop-img" src="' + petImgSrc(def, 0) + '"/>';
+    html += '  <div class="action-body">';
+    html += '    <div class="action-name">' + def.stages[0].name + (isLegend ? ' ⭐' : '') + '</div>';
+    html += '    <div class="action-desc">' + describeBasePetEffect(def) + '</div>';
+    html += '  </div>';
+    html += '  <div class="action-cost' + (affordable ? ' affordable' : '') + '">' + costLabel + '</div>';
+    html += '</div>';
+  });
+
+  return html;
+}
+
+function describeBasePetEffect(def) {
+  var s = def.stages[0];
+  var parts = [];
+  if (s.baseClickMult)    parts.push("클릭 ×" + s.baseClickMult);
+  if (s.baseIdleMult)     parts.push("자동 ×" + s.baseIdleMult);
+  if (s.baseFameMult)     parts.push("Fame ×" + s.baseFameMult);
+  if (s.baseAllMult)      parts.push("전체 ×" + s.baseAllMult);
+  if (s.baseTrackBonus)   parts.push("퀄리티 +" + s.baseTrackBonus);
+  if (s.baseReleaseBonus) parts.push("발매 +" + Math.floor(s.baseReleaseBonus * 100) + "%");
+  return parts.join(" · ");
 }
