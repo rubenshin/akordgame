@@ -66,16 +66,19 @@ function renderStats() {
 }
 
 function renderVibe() {
+  var badge = document.getElementById("feverBadge");
+
+  // During fever, the drain animation controls the bar — don't override width
+  if (gs.fever) {
+    document.getElementById("vibeVal").textContent = "FEVER!";
+    badge.classList.add("active");
+    return;
+  }
+
   var pct = Math.min(100, (gs.vibe / CONFIG.VIBE_MAX) * 100);
   document.getElementById("vibeFill").style.width = pct + "%";
   document.getElementById("vibeVal").textContent = Math.floor(gs.vibe) + "/" + CONFIG.VIBE_MAX;
-
-  var badge = document.getElementById("feverBadge");
-  if (gs.fever) {
-    badge.classList.add("active");
-  } else {
-    badge.classList.remove("active");
-  }
+  badge.classList.remove("active");
 }
 
 // ── Click reward popup ──────────────────────────────────────────────────────
