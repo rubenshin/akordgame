@@ -161,7 +161,7 @@ function recalcBonuses() {
   gs.baseQuality       = baseQuality;
   gs.enhanceCost       = Math.max(1, CONFIG.ENHANCE_SKILL_COST - enhanceCostReduce);
   gs.releaseBonus      = releaseBonus;
-  gs.trackSlots        = 3 + trackSlotsBonus;
+  gs.trackSlots        = 5 + trackSlotsBonus;
   gs.fameMultiplier    = fameMult;
   gs.idleSkillPerMin   = idleSkillBonus;
 }

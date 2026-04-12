@@ -145,7 +145,7 @@ const BASE_TRACK_COST = 5000; // 트랙 제작 기본 비용
 
 const STUDIO_UPGRADES = [
   { id: "soundproof",   name: "방음 처리",          icon: "🔇", desc: "트랙 제작 비용 -30%",              price: 500000,     effect: { trackCostMult: 0.7 } },
-  { id: "dual_monitor", name: "듀얼 모니터",         icon: "🖥️", desc: "동시 트랙 슬롯 +1",               price: 2000000,    effect: { trackSlots: 1 } },
+  { id: "dual_monitor", name: "듀얼 모니터",         icon: "🖥️", desc: "동시 트랙 슬롯 +5",               price: 2000000,    effect: { trackSlots: 5 } },
   { id: "pro_studio",   name: "스튜디오 임대",       icon: "🏢", desc: "트랙 기본 퀄리티 +20, 강화 -2SP",  price: 10000000,   effect: { baseQuality: 20, enhanceCostReduce: 2 } },
   { id: "mastering",    name: "마스터링룸",           icon: "🎛️", desc: "발매 성공률 +15%",                price: 50000000,   effect: { releaseBonus: 0.15 } },
   { id: "worldclass",   name: "월드클래스 스튜디오", icon: "🌟", desc: "전체 효과 x2",                   price: 1000000000, effect: { allMult: 2 } },
