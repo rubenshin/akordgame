@@ -202,6 +202,91 @@ body {
   display: none;
 }
 
+/* ── Trophy Badge ── */
+.trophy-badge {
+  font-size: 14px;
+  margin-left: 4px;
+  filter: drop-shadow(0 0 8px rgba(240, 221, 160, 0.7));
+  animation: trophyPulse 2s ease-in-out infinite alternate;
+}
+
+.trophy-badge.hidden {
+  display: none;
+}
+
+@keyframes trophyPulse {
+  0%   { filter: drop-shadow(0 0 6px rgba(240, 221, 160, 0.4)); }
+  100% { filter: drop-shadow(0 0 14px rgba(240, 221, 160, 0.9)); }
+}
+
+/* ── Ending Modal ── */
+.ending-modal-box {
+  text-align: center;
+  gap: 10px;
+  max-width: 340px;
+  background: linear-gradient(180deg, #1a1510 0%, #2a2015 50%, #3a2d18 100%);
+  border-color: rgba(240, 221, 160, 0.6);
+  box-shadow: 0 0 40px rgba(240, 221, 160, 0.25), 0 0 80px rgba(240, 221, 160, 0.1);
+}
+
+.ending-trophy {
+  font-size: 64px;
+  line-height: 1;
+  margin: 8px auto;
+  filter: drop-shadow(0 0 24px rgba(240, 221, 160, 0.8));
+  animation: trophyPulse 2s ease-in-out infinite alternate;
+}
+
+.ending-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  color: #f0dda0;
+  text-transform: uppercase;
+}
+
+.ending-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 0 20px rgba(240, 221, 160, 0.6);
+}
+
+.ending-divider {
+  width: 40px;
+  height: 1px;
+  background: rgba(240, 221, 160, 0.5);
+  margin: 6px auto;
+}
+
+.ending-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f0dda0;
+  letter-spacing: 0.04em;
+}
+
+.ending-desc {
+  font-size: 12px;
+  color: #c4a870;
+  line-height: 1.7;
+}
+
+.ending-stats {
+  font-size: 10px;
+  color: #a08550;
+  line-height: 1.8;
+  padding: 8px 0;
+}
+
+.ending-btn {
+  background: linear-gradient(135deg, rgba(240, 221, 160, 0.3), rgba(240, 221, 160, 0.15));
+  border-color: rgba(240, 221, 160, 0.5);
+  color: #f0dda0;
+  margin-top: 4px;
+}
+
 /* ── Vibe Gauge ── */
 .vibe-gauge {
   padding: 4px 18px 6px;

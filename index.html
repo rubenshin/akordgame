@@ -34,7 +34,7 @@
   <!-- Header -->
   <div class="header">
     <div class="header-left">
-      <div class="producer-name" id="producerName"></div>
+      <div class="producer-name" id="producerName"></div><span class="trophy-badge hidden" id="trophyBadge">🏆</span>
       <div class="producer-title" id="producerTitle">BEDROOM PRODUCER</div>
       <div class="stage-badge" id="stageBadge">
         <span class="stage-badge-icon" id="stageBadgeIcon">🎧</span>
@@ -239,6 +239,20 @@
         <button class="modal-btn modal-btn-cancel" id="nameChangeCancelBtn">취소</button>
         <button class="modal-btn modal-btn-confirm" id="nameChangeConfirmBtn" disabled>확인</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Ending Modal -->
+  <div class="modal-overlay hidden" id="endingModal">
+    <div class="modal-box ending-modal-box">
+      <div class="ending-trophy">🏆</div>
+      <div class="ending-kicker">CONGRATULATIONS</div>
+      <div class="ending-title">GRAMMY AWARD</div>
+      <div class="ending-divider"></div>
+      <div class="ending-name" id="endingProducerName"></div>
+      <div class="ending-desc">무명 비트메이커에서 시작해<br>전설의 프로듀서가 되었습니다.</div>
+      <div class="ending-stats" id="endingStats"></div>
+      <button class="modal-btn modal-btn-confirm ending-btn" id="endingOkBtn">계속 플레이</button>
     </div>
   </div>
 

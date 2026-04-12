@@ -36,6 +36,14 @@ document.addEventListener("DOMContentLoaded", function() {
   // Restore saved sound mute state
   SOUND.setMuted(!!gs.soundMuted);
 
+  // Show trophy if ending already achieved
+  if (gs.endingAchieved) {
+    document.getElementById("trophyBadge").classList.remove("hidden");
+  }
+
+  // Ending modal
+  document.getElementById("endingOkBtn").addEventListener("click", closeEndingModal);
+
   // Show name screen for new players
   var nameScreen = document.getElementById("nameScreen");
   if (!gs.producerName) {
@@ -540,6 +548,9 @@ function checkStageAdvance() {
     })(next, delay);
     delay += stepDelay;
   }
+
+  // Check ending after all stage animations settle
+  setTimeout(checkEnding, delay + 500);
 }
 
 // ── Studio upgrades ───────────────────────────────────────────────────────────
@@ -879,6 +890,7 @@ function createAlbum(trackIds) {
     setTimeout(function() { grantRelic(droppedRelic); }, 1400);
   }
 
+  checkEnding();
   saveGame();
   return album;
 }
@@ -1119,8 +1131,10 @@ function grantRelic(relic) {
     renderAll();
     if (relic.rarity === "legendary") SOUND.legendary(); else SOUND.relicDrop();
     openRelicDropModal(relic, "new");
+    if (relic.rarity === "legendary") {
+      setTimeout(checkEnding, 2000);
+    }
   } else {
-    // Duplicate — no stat change, lighter notification
     SOUND.relicDrop();
     openRelicDropModal(relic, "duplicate");
   }
@@ -1466,4 +1480,53 @@ function pickCollabType(typeId) {
   var artistId = activeCollabArtist;
   closeCollabTypeModal();
   doCollab(artistId, typeId);
+}
+
+// ── Ending System ───────────────────────────────────────────────────────────
+// Check if ending conditions are met. Called after major milestones.
+function checkEnding() {
+  if (gs.endingAchieved) return;
+
+  // Condition 1: Stage 5
+  if (gs.currentStage < 5) return;
+
+  // Condition 2: SSS album
+  var hasSSS = (gs.albums || []).some(function(a) { return a.grade === "SSS"; });
+  if (!hasSSS) return;
+
+  // Condition 3: Legendary relic
+  var hasLegendary = (gs.ownedRelics || []).some(function(r) { return r.rarity === "legendary"; });
+  if (!hasLegendary) return;
+
+  // All conditions met — trigger ending!
+  gs.endingAchieved = true;
+  saveGame();
+
+  setTimeout(function() {
+    showEndingModal();
+  }, 1500);
+}
+
+function showEndingModal() {
+  SOUND.legendary();
+
+  document.getElementById("endingProducerName").textContent = gs.producerName;
+
+  // Build stats summary
+  var totalTracks = gs.tracks.length;
+  var totalAlbums = (gs.albums || []).length;
+  var totalRelics = (gs.ownedRelics || []).length;
+  var totalPets = (gs.ownedPets || []).length;
+
+  document.getElementById("endingStats").innerHTML =
+    "트랙 " + totalTracks + "개 · 앨범 " + totalAlbums + "개<br>" +
+    "렐릭 " + totalRelics + "/" + RELICS.length + " · 펫 " + totalPets + "/" + PETS.length + "<br>" +
+    "Fame " + Math.floor(gs.fame) + " · " + formatMoney(gs.money);
+
+  document.getElementById("trophyBadge").classList.remove("hidden");
+  document.getElementById("endingModal").classList.remove("hidden");
+}
+
+function closeEndingModal() {
+  document.getElementById("endingModal").classList.add("hidden");
 }
