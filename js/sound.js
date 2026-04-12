@@ -131,7 +131,7 @@ var SOUND = (function() {
   // ── Sound effect bank ──────────────────────────────────────────────────
 
   function click() {
-    tone(800 + Math.random() * 80, 0.06, "triangle", 0.15);
+    tone(840, 0.06, "triangle", 0.15);
   }
 
   function clickFever() {
