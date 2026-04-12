@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function() {
   document.getElementById("unlockOkBtn").addEventListener("click", closeUnlockModal);
 
   // Resume tutorial if in progress
-  if (gs.tutorialStep > 0 && gs.tutorialStep < 6) {
+  if (gs.tutorialStep > 0 && gs.tutorialStep < 9) {
     showTutorialStep(gs.tutorialStep);
   }
 
@@ -159,7 +159,7 @@ function onCharacterClick() {
   renderMoney();
   renderVibe();
 
-  // Tutorial: after 3 clicks, advance to step 2
+  // Tutorial: after 3 clicks
   if (gs.tutorialStep === 1 && gs.money >= 300) advanceTutorial();
 }
 
@@ -236,6 +236,7 @@ function togglePanel() {
   if (panelOpen) {
     panel.classList.add("panel-open");
     charArea.classList.add("shrunk");
+    if (gs.tutorialStep === 2) advanceTutorial();
   } else {
     panel.classList.remove("panel-open");
     charArea.classList.remove("shrunk");
@@ -395,7 +396,7 @@ function buyShopItem(itemId) {
   renderCurrentTab();
   saveGame();
 
-  if (gs.tutorialStep === 4) advanceTutorial();
+  if (gs.tutorialStep === 6) advanceTutorial();
 }
 
 // ── Upgrades ──────────────────────────────────────────────────────────────────
@@ -414,6 +415,8 @@ function buyUpgrade(upgId) {
   renderAll();
   renderCurrentTab();
   saveGame();
+
+  if (gs.tutorialStep === 7) advanceTutorial();
 }
 
 // ── Track creation ────────────────────────────────────────────────────────────
@@ -459,7 +462,7 @@ function makeTrack() {
   renderAll();
   renderCurrentTab();
 
-  if (gs.tutorialStep === 2) advanceTutorial();
+  if (gs.tutorialStep === 3) advanceTutorial();
 }
 
 // ── Track click dispatcher ────────────────────────────────────────────────────
@@ -504,6 +507,8 @@ function enhanceTrack(track) {
 
   renderStats();
   renderCurrentTab();
+
+  if (gs.tutorialStep === 4) advanceTutorial();
 }
 
 // ── Release track ─────────────────────────────────────────────────────────────
@@ -529,8 +534,20 @@ function releaseTrack(track) {
     gs.fame  += fameGain;
     var skillGain = { "F": 1, "D": 2, "C": 3, "B": 5, "A": 8, "S": 15 }[tier.label] || 1;
     gs.skill += skillGain;
-    SOUND.releaseSuccess();
-    showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain) + ", SP +" + skillGain + " [" + tier.label + "]");
+
+    // First release bonus — starter capital
+    if (!gs.firstReleaseDone) {
+      gs.firstReleaseDone = true;
+      var firstBonus = 30000;
+      var firstFame = 5;
+      gs.money += firstBonus;
+      gs.fame += firstFame;
+      SOUND.legendary();
+      showToast("🎉 첫 발매 보너스! +" + formatMoney(moneyGain + firstBonus) + ", FAME +" + Math.floor(fameGain + firstFame) + ", SP +" + skillGain + " 🎁");
+    } else {
+      SOUND.releaseSuccess();
+      showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain) + ", SP +" + skillGain + " [" + tier.label + "]");
+    }
   } else {
     // Fail
     gs.fame = Math.max(0, gs.fame - tier.fameLoss);
@@ -543,7 +560,7 @@ function releaseTrack(track) {
   checkStageAdvance();
   saveGame();
 
-  if (gs.tutorialStep === 3) advanceTutorial();
+  if (gs.tutorialStep === 5) advanceTutorial();
 }
 
 // ── Stage advancement ───────────────────────────────────────────────────────
@@ -1587,23 +1604,29 @@ function closeEndingModal() {
 var TUTORIAL_STEPS = [
   // step 0 → not started (no bubble)
   null,
-  // step 1: first play — click character
+  // step 1: click character
   { text: "캐릭터를 클릭해서\n돈을 벌어보세요! 💰", pos: "" },
-  // step 2: open tracks tab → make track
-  { text: "아래 TRACKS 탭을 열고\n첫 트랙을 만들어보세요! 🎵", pos: "pos-bottom" },
-  // step 3: release the track
-  { text: "트랙을 발매해서\nFame을 올려보세요! ⭐", pos: "pos-bottom" },
-  // step 4: visit shop
-  { text: "SHOP에서 장비를 사면\n더 강해져요! 🛒", pos: "pos-bottom" },
-  // step 5: done!
-  { text: "준비 완료!\n이제 자유롭게 플레이하세요 🎵", pos: "" },
+  // step 2: open panel
+  { text: "하단의 핸들을 올려서\nTRACKS 탭을 열어보세요! ⬆️", pos: "pos-bottom" },
+  // step 3: make track
+  { text: "'새 트랙 제작' 버튼을 눌러\n첫 곡을 만들어보세요! 🎵", pos: "pos-bottom" },
+  // step 4: enhance
+  { text: "트랙 옆의 '강화' 버튼을 눌러\n퀄리티를 올려보세요!\nSP(Skill Point)가 필요해요 🎯", pos: "pos-bottom" },
+  // step 5: release
+  { text: "트랙을 '발매'해서\n돈과 Fame을 얻으세요!\n퀄리티가 높을수록 보상 UP ⭐", pos: "pos-bottom" },
+  // step 6: shop
+  { text: "SHOP 탭에서 장비를 사면\n클릭 수익, 자동 수익이 올라가요! 🛒", pos: "pos-bottom" },
+  // step 7: upgrade
+  { text: "UPGRADE 탭에서\n클릭당 수익을 업그레이드하세요! ⬆️", pos: "pos-bottom" },
+  // step 8: done
+  { text: "Fame을 모으면 앨범, 렐릭, 펫 등\n새로운 시스템이 해금됩니다!\n자유롭게 플레이하세요 🎵", pos: "" },
 ];
 
 function showTutorialStep(step) {
   var bubble = document.getElementById("tutorialBubble");
   var textEl = document.getElementById("tutorialText");
 
-  if (step <= 0 || step >= TUTORIAL_STEPS.length || step >= 6) {
+  if (step <= 0 || step >= TUTORIAL_STEPS.length || step >= 9) {
     bubble.classList.add("hidden");
     return;
   }
@@ -1614,18 +1637,18 @@ function showTutorialStep(step) {
   textEl.textContent = info.text;
   bubble.className = "tutorial-bubble" + (info.pos ? " " + info.pos : "");
 
-  // Step 5 auto-dismiss after 3 seconds
-  if (step === 5) {
+  // Final step auto-dismiss after 4 seconds
+  if (step === 8) {
     setTimeout(function() {
-      gs.tutorialStep = 6;
+      gs.tutorialStep = 9;
       bubble.classList.add("hidden");
       saveGame();
-    }, 3000);
+    }, 4000);
   }
 }
 
 function advanceTutorial() {
-  if (gs.tutorialStep >= 6) return;
+  if (gs.tutorialStep >= 9) return;
   gs.tutorialStep++;
   showTutorialStep(gs.tutorialStep);
   saveGame();

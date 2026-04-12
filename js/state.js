@@ -30,7 +30,8 @@ function createDefaultState() {
     collabCooldowns: {},
     soundMuted: false,
     endingAchieved: false,
-    tutorialStep: 0,     // 0=not started, 1-5=in progress, 6=done
+    tutorialStep: 0,     // 0=not started, 1-8=in progress, 9=done
+    firstReleaseDone: false,
     notifiedUnlocks: [],  // ["album", "relic", "pet", "collab"]
     // Computed bonuses (recalculated via recalcBonuses)
     clickMoney: CONFIG.BASE_CLICK_MONEY,
