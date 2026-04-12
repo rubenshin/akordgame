@@ -28,6 +28,9 @@ document.addEventListener("DOMContentLoaded", function() {
   renderStage();
   renderCurrentTab();
 
+  // Restore saved sound mute state
+  SOUND.setMuted(!!gs.soundMuted);
+
   // Show name screen for new players
   var nameScreen = document.getElementById("nameScreen");
   if (!gs.producerName) {
@@ -56,6 +59,7 @@ document.addEventListener("DOMContentLoaded", function() {
   document.getElementById("settingsBtn").addEventListener("click", openSettings);
   document.getElementById("settingsCloseBtn").addEventListener("click", closeSettings);
   document.getElementById("nameChangeBtn").addEventListener("click", openNameChange);
+  document.getElementById("soundToggleBtn").addEventListener("click", toggleSound);
   document.getElementById("nameChangeCancelBtn").addEventListener("click", closeNameChange);
   document.getElementById("nameChangeConfirmBtn").addEventListener("click", confirmNameChange);
   document.getElementById("newNameInput").addEventListener("input", onNewNameInput);
@@ -125,6 +129,7 @@ function onCharacterClick() {
 
   showClickPopup(earn, gs.fever);
   triggerCharacterClick();
+  if (gs.fever) SOUND.clickFever(); else SOUND.click();
   renderMoney();
   renderVibe();
 }
@@ -148,6 +153,7 @@ function triggerCharacterClick() {
 // ── Fever ────────────────────────────────────────────────────────────────────
 function startFever() {
   gs.fever = true;
+  SOUND.feverStart();
 
   var vibeFill = document.getElementById("vibeFill");
   var feverBadge = document.getElementById("feverBadge");
@@ -338,6 +344,7 @@ function buyShopItem(itemId) {
   gs.money -= item.price;
   gs.ownedItems.push(itemId);
 
+  SOUND.purchase();
   recalcBonuses();
   renderAll();
   renderCurrentTab();
@@ -355,6 +362,7 @@ function buyUpgrade(upgId) {
   gs.money -= upg.price;
   gs.ownedUpgrades.push(upgId);
 
+  SOUND.purchase();
   recalcBonuses();
   renderAll();
   renderCurrentTab();
@@ -393,6 +401,7 @@ function makeTrack() {
 
   gs.tracks.push(track);
   recalcBonuses();     // update trackCost for next purchase
+  SOUND.trackCreate();
   renderAll();
   renderCurrentTab();
 }
@@ -462,10 +471,12 @@ function releaseTrack(track) {
     var fameGain  = tier.fameGain * (gs.fameMultiplier || 1);
     gs.money += moneyGain;
     gs.fame  += fameGain;
+    SOUND.releaseSuccess();
     showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain) + " [" + tier.label + "]");
   } else {
     // Fail
     gs.fame = Math.max(0, gs.fame - tier.fameLoss);
+    SOUND.releaseFail();
     showToast("😞 리스너 반응 나쁨... FAME -" + tier.fameLoss, true);
   }
 
@@ -497,6 +508,7 @@ function checkStageAdvance() {
     (function(stageId, d) {
       setTimeout(function() {
         gs.currentStage = stageId;
+        SOUND.stageAdvance();
         // Award evolution stones for the new stage
         var stoneGain = STAGE_STONE_REWARD[stageId] || 0;
         if (stoneGain > 0) {
@@ -521,6 +533,7 @@ function buyStudioUpgrade(itemId) {
   if (!item || gs.money < item.price) return;
   gs.money -= item.price;
   gs.ownedStudio.push(itemId);
+  SOUND.purchase();
   recalcBonuses();
   renderAll();
   renderCurrentTab();
@@ -588,7 +601,30 @@ function submitName() {
 // ── Settings modal ───────────────────────────────────────────────────────────
 function openSettings() {
   updateNameChangeCostDisplay();
+  updateSoundToggleDisplay();
   document.getElementById("settingsModal").classList.remove("hidden");
+}
+
+function updateSoundToggleDisplay() {
+  var icon = document.getElementById("soundToggleIcon");
+  var desc = document.getElementById("soundToggleDesc");
+  if (gs.soundMuted) {
+    icon.textContent = "🔇";
+    desc.textContent = "꺼짐";
+    desc.style.color = "#e898bf";
+  } else {
+    icon.textContent = "🔊";
+    desc.textContent = "켜짐";
+    desc.style.color = "#a8e88a";
+  }
+}
+
+function toggleSound() {
+  gs.soundMuted = !gs.soundMuted;
+  SOUND.setMuted(gs.soundMuted);
+  updateSoundToggleDisplay();
+  if (!gs.soundMuted) SOUND.click();
+  saveGame();
 }
 
 function closeSettings() {
@@ -687,6 +723,7 @@ function confirmNameChange() {
 
 // ── Toast notification ────────────────────────────────────────────────────────
 function showToast(msg, isError) {
+  if (isError) SOUND.error();
   var existing = document.querySelector(".game-toast");
   if (existing) existing.parentNode.removeChild(existing);
 
@@ -809,6 +846,11 @@ function createAlbum(trackIds) {
   var feedBonus = ALBUM_FEED_BONUS[result.grade] || 0;
   if (feedBonus > 0) gs.feed += feedBonus;
 
+  if (album.grade === "SSS" || album.grade === "S") {
+    SOUND.legendary();
+  } else {
+    SOUND.releaseSuccess();
+  }
   showToast("💿 [" + album.grade + "] " + album.name + " 발매! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain));
 
   renderAll();
@@ -860,6 +902,10 @@ function triggerSimpleEvent() {
   var ev = SIMPLE_EVENTS[Math.floor(Math.random() * SIMPLE_EVENTS.length)];
   var description = buildEventToast(ev);
   applyEventEffect(ev.effect);
+  // Pick sound based on whether the event is good or bad
+  var e = ev.effect;
+  var isBad = (e.moneyLossPct || (e.skill && e.skill < 0) || e.slumpMs);
+  if (isBad) SOUND.eventBad(); else SOUND.eventToast();
   showEventToast(ev.icon + " " + description);
   renderAll();
   saveGame();
@@ -905,6 +951,7 @@ function triggerChoiceEvent() {
   document.getElementById("eventModalTitle").textContent = ev.title;
   document.getElementById("eventModalDesc").textContent = ev.desc;
   document.getElementById("eventModal").classList.remove("hidden");
+  SOUND.eventToast();
 }
 
 function resolveChoiceEvent(accepted) {
@@ -1054,9 +1101,11 @@ function grantRelic(relic) {
   if (!alreadyOwned) {
     recalcBonuses();
     renderAll();
+    if (relic.rarity === "legendary") SOUND.legendary(); else SOUND.relicDrop();
     openRelicDropModal(relic, "new");
   } else {
     // Duplicate — no stat change, lighter notification
+    SOUND.relicDrop();
     openRelicDropModal(relic, "duplicate");
   }
   saveGame();
@@ -1171,6 +1220,7 @@ function buyPet(petId) {
   // Auto-equip if no active pet
   if (!gs.activePetId) gs.activePetId = petId;
 
+  if (def.id === "mu") SOUND.legendary(); else SOUND.purchase();
   recalcBonuses();
   showToast("🐾 " + def.stages[0].name + " 획득!");
   renderAll();
@@ -1200,6 +1250,7 @@ function enhancePet(petId) {
   gs.feed  -= cost.feed;
   owned.level += 1;
 
+  SOUND.purchase();
   recalcBonuses();
   showToast("⚡ 강화 성공! Lv " + owned.level);
   renderAll();
@@ -1246,6 +1297,7 @@ function evolvePet(petId) {
   owned.stage += 1;
   owned.level = 1;
 
+  SOUND.legendary();
   recalcBonuses();
   showToast("✨ 진화! " + def.stages[owned.stage].name);
   renderAll();
@@ -1368,6 +1420,7 @@ function doCollab(artistId, forceType) {
   recalcBonuses();   // refresh trackCost based on new count
   gs.skill += 2 + gs.skillPerTrack;
 
+  if (artist.tier === "icon") SOUND.legendary(); else SOUND.releaseSuccess();
   showToast("🎤 " + artist.name + " 콜라보 성공! " + trackName);
   renderAll();
   renderCurrentTab();
