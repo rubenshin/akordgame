@@ -163,14 +163,16 @@ function startFever() {
   feverBadge.classList.add("active");
   game.classList.add("fever-mode");
 
-  // Show fever countdown: bar drains from 100% to 0% over the duration
+  // Show fever countdown: bar drains from 100% to 0% over the duration.
+  // Use double-rAF to guarantee browser has painted 100% before draining.
   vibeFill.style.transition = "none";
   vibeFill.style.width = "100%";
-  // Force reflow then start the drain transition
-  // eslint-disable-next-line no-unused-expressions
-  vibeFill.offsetWidth;
-  vibeFill.style.transition = "width " + (gs.feverDuration / 1000) + "s linear";
-  vibeFill.style.width = "0%";
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      vibeFill.style.transition = "width " + (gs.feverDuration / 1000) + "s linear";
+      vibeFill.style.width = "0%";
+    });
+  });
 
   if (feverTimer) clearTimeout(feverTimer);
   feverTimer = setTimeout(function() {
