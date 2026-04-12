@@ -163,6 +163,15 @@ function startFever() {
   feverBadge.classList.add("active");
   game.classList.add("fever-mode");
 
+  // Show fever countdown: bar drains from 100% to 0% over the duration
+  vibeFill.style.transition = "none";
+  vibeFill.style.width = "100%";
+  // Force reflow then start the drain transition
+  // eslint-disable-next-line no-unused-expressions
+  vibeFill.offsetWidth;
+  vibeFill.style.transition = "width " + (gs.feverDuration / 1000) + "s linear";
+  vibeFill.style.width = "0%";
+
   if (feverTimer) clearTimeout(feverTimer);
   feverTimer = setTimeout(function() {
     gs.fever = false;
@@ -170,11 +179,11 @@ function startFever() {
     vibeFill.classList.remove("fever");
     feverBadge.classList.remove("active");
     game.classList.remove("fever-mode");
+    vibeFill.style.transition = "";
+    vibeFill.style.width = "0%";
     feverTimer = null;
     renderVibe();
   }, gs.feverDuration);
-
-  renderVibe();
 }
 
 // ── Idle tick ────────────────────────────────────────────────────────────────
