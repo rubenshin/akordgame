@@ -44,6 +44,9 @@ document.addEventListener("DOMContentLoaded", function() {
   // Ending modal
   document.getElementById("endingOkBtn").addEventListener("click", closeEndingModal);
 
+  // System unlock modal
+  document.getElementById("unlockOkBtn").addEventListener("click", closeUnlockModal);
+
   // Resume tutorial if in progress
   if (gs.tutorialStep > 0 && gs.tutorialStep < 6) {
     showTutorialStep(gs.tutorialStep);
@@ -1613,27 +1616,93 @@ function startTutorial() {
 }
 
 // ── System Unlock Notifications ─────────────────────────────────────────────
-// One-time tutorial toasts when a new system unlocks via Fame threshold.
+// One-time detailed modals when a new system unlocks via Fame threshold.
 var UNLOCK_NOTIFICATIONS = {
-  album:  { fame: 30,  text: "💿 앨범 시스템 해금! TRACKS 탭에서 앨범을 만들 수 있어요" },
-  relic:  { fame: 100, text: "🏺 렐릭 시스템 해금! 앨범 발매 시 희귀 유물이 드롭됩니다" },
-  pet:    { fame: 200, text: "🐾 펫 시스템 해금! SHOP에서 펫을 구매하고 강화하세요" },
-  collab: { fame: 500, text: "🎤 콜라보 해금! STUDIO에서 유명 아티스트와 협업하세요" },
+  album: {
+    fame: 30,
+    icon: "💿",
+    title: "앨범 시스템",
+    desc: "트랙을 5~10곡 묶어서 앨범으로 발매할 수 있어요.\n\n" +
+      "• TRACKS 탭 → 상단 [앨범] 토글\n" +
+      "• 같은 타입 트랙을 모을수록 높은 등급\n" +
+      "• 등급이 높을수록 돈과 Fame 대폭 상승\n" +
+      "• 10곡 전부 같은 타입 = SSS 이스터에그!",
+  },
+  relic: {
+    fame: 100,
+    icon: "🏺",
+    title: "렐릭 시스템",
+    desc: "앨범을 발매하면 확률로 희귀 렐릭이 드롭돼요.\n\n" +
+      "• 렐릭은 보유만 해도 영구 보너스 적용\n" +
+      "• Common → Rare → Epic → Legendary\n" +
+      "• 높은 등급 앨범일수록 드롭 확률 UP\n" +
+      "• SSS 앨범 = Legendary 렐릭 확정 드롭!\n" +
+      "• STUDIO 탭에서 컬렉션 확인 가능",
+  },
+  pet: {
+    fame: 200,
+    icon: "🐾",
+    title: "펫 시스템",
+    desc: "펫을 구매하고 키워서 강력한 보너스를 받으세요.\n\n" +
+      "• SHOP에서 돈으로 펫 구매\n" +
+      "• 한 마리만 활성 (STUDIO에서 교체 가능)\n" +
+      "• 사료 + 돈으로 강화 (레벨 1→10)\n" +
+      "• 진화석 + 사료 + 돈으로 진화 (3단계)\n" +
+      "• 전설의 펫 '뮤'도 숨어 있어요...",
+  },
+  collab: {
+    fame: 500,
+    icon: "🎤",
+    title: "콜라보 시스템",
+    desc: "유명 아티스트와 함께 트랙을 만들 수 있어요.\n\n" +
+      "• STUDIO 탭 → 콜라보 섹션\n" +
+      "• 돈을 내고 아티스트를 섭외\n" +
+      "• 즉시 높은 퀄리티 트랙 생성\n" +
+      "• 사용 후 쿨다운 (대기 시간)\n" +
+      "• 최고 아티스트와 콜라보해서 SSS 앨범을 노려보세요!",
+  },
 };
+
+var pendingUnlocks = [];
 
 function checkUnlockNotifications() {
   if (!gs.notifiedUnlocks) gs.notifiedUnlocks = [];
 
-  var keys = Object.keys(UNLOCK_NOTIFICATIONS);
+  var keys = ["album", "relic", "pet", "collab"];
   for (var i = 0; i < keys.length; i++) {
     var key = keys[i];
     if (gs.notifiedUnlocks.indexOf(key) !== -1) continue;
     var unlock = UNLOCK_NOTIFICATIONS[key];
     if (gs.fame >= unlock.fame) {
       gs.notifiedUnlocks.push(key);
-      showEventToast(unlock.text);
+      pendingUnlocks.push(key);
       saveGame();
-      return; // one at a time
     }
+  }
+
+  // Show one at a time — next shows after modal closes
+  if (pendingUnlocks.length > 0 && !document.querySelector("#unlockModal:not(.hidden)")) {
+    showUnlockModal(pendingUnlocks.shift());
+  }
+}
+
+function showUnlockModal(key) {
+  var info = UNLOCK_NOTIFICATIONS[key];
+  if (!info) return;
+
+  SOUND.stageAdvance();
+  document.getElementById("unlockIcon").textContent = info.icon;
+  document.getElementById("unlockTitle").textContent = info.title;
+  document.getElementById("unlockDesc").textContent = info.desc;
+  document.getElementById("unlockModal").classList.remove("hidden");
+}
+
+function closeUnlockModal() {
+  document.getElementById("unlockModal").classList.add("hidden");
+  // Show next pending unlock if any
+  if (pendingUnlocks.length > 0) {
+    setTimeout(function() {
+      showUnlockModal(pendingUnlocks.shift());
+    }, 500);
   }
 }

@@ -219,6 +219,54 @@ body {
   100% { filter: drop-shadow(0 0 14px rgba(240, 221, 160, 0.9)); }
 }
 
+/* ── System Unlock Modal ── */
+.unlock-modal-box {
+  text-align: center;
+  gap: 10px;
+  max-width: 330px;
+  background: linear-gradient(180deg, #0e1520 0%, #162838 50%, #1a3040 100%);
+  border-color: rgba(138, 196, 232, 0.5);
+  box-shadow: 0 0 30px rgba(138, 196, 232, 0.2);
+}
+
+.unlock-icon {
+  font-size: 48px;
+  line-height: 1;
+  margin: 4px auto;
+  filter: drop-shadow(0 0 16px rgba(138, 196, 232, 0.5));
+}
+
+.unlock-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: #8ac4e8;
+  text-transform: uppercase;
+}
+
+.unlock-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #efe8f8;
+  letter-spacing: 0.02em;
+}
+
+.unlock-divider {
+  width: 32px;
+  height: 1px;
+  background: rgba(138, 196, 232, 0.4);
+  margin: 4px auto;
+}
+
+.unlock-desc {
+  font-size: 12px;
+  color: #a0bcd0;
+  line-height: 1.8;
+  text-align: left;
+  padding: 4px 8px;
+  white-space: pre-line;
+}
+
 /* ── Tutorial Bubble ── */
 .tutorial-bubble {
   position: absolute;
