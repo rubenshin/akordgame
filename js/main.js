@@ -23,6 +23,11 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   }
 
+  // Reset transient states that don't survive page reload
+  gs.fever = false;
+  gs.vibe = Math.min(gs.vibe, CONFIG.VIBE_MAX - 1);  // prevent instant re-fever
+  gs.slumpUntil = 0;
+
   recalcBonuses();
   renderAll();
   renderStage();
