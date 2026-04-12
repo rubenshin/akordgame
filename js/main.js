@@ -44,6 +44,16 @@ document.addEventListener("DOMContentLoaded", function() {
   // Ending modal
   document.getElementById("endingOkBtn").addEventListener("click", closeEndingModal);
 
+  // Resume tutorial if in progress
+  if (gs.tutorialStep > 0 && gs.tutorialStep < 6) {
+    showTutorialStep(gs.tutorialStep);
+  }
+
+  // Tutorial bubble click — dismiss (step advances by action, not by tap)
+  document.getElementById("tutorialBubble").addEventListener("click", function(e) {
+    e.stopPropagation();
+  });
+
   // Show name screen for new players
   var nameScreen = document.getElementById("nameScreen");
   if (!gs.producerName) {
@@ -145,6 +155,9 @@ function onCharacterClick() {
   if (gs.fever) SOUND.clickFever(); else SOUND.click();
   renderMoney();
   renderVibe();
+
+  // Tutorial: after 3 clicks, advance to step 2
+  if (gs.tutorialStep === 1 && gs.money >= 300) advanceTutorial();
 }
 
 // Brief character bounce on click
@@ -373,6 +386,8 @@ function buyShopItem(itemId) {
   renderAll();
   renderCurrentTab();
   saveGame();
+
+  if (gs.tutorialStep === 4) advanceTutorial();
 }
 
 // ── Upgrades ──────────────────────────────────────────────────────────────────
@@ -428,6 +443,8 @@ function makeTrack() {
   SOUND.trackCreate();
   renderAll();
   renderCurrentTab();
+
+  if (gs.tutorialStep === 2) advanceTutorial();
 }
 
 // ── Track click dispatcher ────────────────────────────────────────────────────
@@ -508,6 +525,8 @@ function releaseTrack(track) {
   renderCurrentTab();
   checkStageAdvance();
   saveGame();
+
+  if (gs.tutorialStep === 3) advanceTutorial();
 }
 
 // ── Stage advancement ───────────────────────────────────────────────────────
@@ -623,6 +642,7 @@ function submitName() {
   document.getElementById("nameScreen").classList.add("hidden");
   document.getElementById("producerName").textContent = name;
   saveGame();
+  startTutorial();
 }
 
 // ── Settings modal ───────────────────────────────────────────────────────────
@@ -1529,4 +1549,60 @@ function showEndingModal() {
 
 function closeEndingModal() {
   document.getElementById("endingModal").classList.add("hidden");
+}
+
+// ── Tutorial System ─────────────────────────────────────────────────────────
+var TUTORIAL_STEPS = [
+  // step 0 → not started (no bubble)
+  null,
+  // step 1: first play — click character
+  { text: "캐릭터를 클릭해서\n돈을 벌어보세요! 💰", pos: "" },
+  // step 2: open tracks tab → make track
+  { text: "아래 TRACKS 탭을 열고\n첫 트랙을 만들어보세요! 🎵", pos: "pos-bottom" },
+  // step 3: release the track
+  { text: "트랙을 발매해서\nFame을 올려보세요! ⭐", pos: "pos-bottom" },
+  // step 4: visit shop
+  { text: "SHOP에서 장비를 사면\n더 강해져요! 🛒", pos: "pos-bottom" },
+  // step 5: done!
+  { text: "준비 완료!\n이제 자유롭게 플레이하세요 🎵", pos: "" },
+];
+
+function showTutorialStep(step) {
+  var bubble = document.getElementById("tutorialBubble");
+  var textEl = document.getElementById("tutorialText");
+
+  if (step <= 0 || step >= TUTORIAL_STEPS.length || step >= 6) {
+    bubble.classList.add("hidden");
+    return;
+  }
+
+  var info = TUTORIAL_STEPS[step];
+  if (!info) { bubble.classList.add("hidden"); return; }
+
+  textEl.textContent = info.text;
+  bubble.className = "tutorial-bubble" + (info.pos ? " " + info.pos : "");
+
+  // Step 5 auto-dismiss after 3 seconds
+  if (step === 5) {
+    setTimeout(function() {
+      gs.tutorialStep = 6;
+      bubble.classList.add("hidden");
+      saveGame();
+    }, 3000);
+  }
+}
+
+function advanceTutorial() {
+  if (gs.tutorialStep >= 6) return;
+  gs.tutorialStep++;
+  showTutorialStep(gs.tutorialStep);
+  saveGame();
+}
+
+// Called after name submission to start tutorial
+function startTutorial() {
+  if (gs.tutorialStep > 0) return;  // already started
+  gs.tutorialStep = 1;
+  showTutorialStep(1);
+  saveGame();
 }

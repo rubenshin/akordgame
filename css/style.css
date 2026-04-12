@@ -219,6 +219,61 @@ body {
   100% { filter: drop-shadow(0 0 14px rgba(240, 221, 160, 0.9)); }
 }
 
+/* ── Tutorial Bubble ── */
+.tutorial-bubble {
+  position: absolute;
+  z-index: 180;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 52%;
+  padding: 14px 20px 12px;
+  background: rgba(10, 7, 18, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 232, 138, 0.5);
+  border-radius: 14px;
+  max-width: 80%;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(168, 232, 138, 0.15);
+  animation: tutorialFloat 2.5s ease-in-out infinite;
+}
+
+.tutorial-bubble.hidden {
+  display: none;
+}
+
+.tutorial-bubble.pos-top {
+  bottom: auto;
+  top: 30%;
+}
+
+.tutorial-bubble.pos-bottom {
+  bottom: 22%;
+}
+
+.tutorial-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e8dff4;
+  line-height: 1.5;
+}
+
+.tutorial-tap {
+  font-size: 9px;
+  font-weight: 500;
+  color: #5a4a77;
+  letter-spacing: 0.1em;
+  margin-top: 8px;
+}
+
+@keyframes tutorialFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(-6px); }
+}
+
 /* ── Ending Modal ── */
 .ending-modal-box {
   text-align: center;
