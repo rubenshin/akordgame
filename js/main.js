@@ -511,7 +511,7 @@ function releaseTrack(track) {
 
   if (Math.random() < Math.min(1, tier.successRate + gs.releaseBonus)) {
     // Success
-    var moneyGain = 10000 * tier.moneyMult * gs.allMultiplier;
+    var moneyGain = 50000 * tier.moneyMult * gs.allMultiplier;
     var fameGain  = tier.fameGain * (gs.fameMultiplier || 1);
     gs.money += moneyGain;
     gs.fame  += fameGain;
