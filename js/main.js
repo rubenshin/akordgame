@@ -124,8 +124,25 @@ function onCharacterClick() {
   }
 
   showClickPopup(earn, gs.fever);
+  triggerCharacterClick();
   renderMoney();
   renderVibe();
+}
+
+// Brief character bounce on click
+var characterClickTimer = null;
+function triggerCharacterClick() {
+  var group = document.querySelector(".character-group");
+  if (!group) return;
+  group.classList.remove("character-click");
+  // Force reflow so the animation restarts on rapid clicks
+  // eslint-disable-next-line no-unused-expressions
+  group.offsetWidth;
+  group.classList.add("character-click");
+  if (characterClickTimer) clearTimeout(characterClickTimer);
+  characterClickTimer = setTimeout(function() {
+    group.classList.remove("character-click");
+  }, 230);
 }
 
 // ── Fever ────────────────────────────────────────────────────────────────────

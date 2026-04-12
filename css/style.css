@@ -357,7 +357,33 @@ body {
 .character-group {
   transform-origin: 165px 155px;
   animation: headBop 2.4s ease-in-out infinite;
+  transition: filter 0.3s ease;
 }
+
+/* Click bounce — overrides headBop while the class is applied (~200ms) */
+.character-group.character-click {
+  animation: clickBounce 0.22s ease-out;
+}
+
+/* Fever mode — faster/larger headBop + warm glow */
+.fever-mode .character-group {
+  animation: headBopFever 0.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(240, 160, 48, 0.55));
+}
+
+.fever-mode .character-group.character-click {
+  animation: clickBounceFever 0.22s ease-out;
+}
+
+/* Breathing lives on the scene container so it doesn't clash with headBop */
+.scene-container {
+  animation: sceneBreathe 4.5s ease-in-out infinite;
+}
+
+/* Fever amplifies note floats */
+.fever-mode .float-note.n1 { animation-duration: 1.6s; }
+.fever-mode .float-note.n2 { animation-duration: 2.0s; }
+.fever-mode .float-note.n3 { animation-duration: 1.4s; }
 
 /* ── Floating Music Notes ── */
 .float-note {
@@ -646,6 +672,32 @@ body {
   25%       { transform: translateY(-3px) rotate(-1deg); }
   50%       { transform: translateY(0) rotate(0deg); }
   75%       { transform: translateY(-2px) rotate(1deg); }
+}
+
+@keyframes headBopFever {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%       { transform: translateY(-8px) rotate(-3deg); }
+  50%       { transform: translateY(-2px) rotate(0deg); }
+  75%       { transform: translateY(-6px) rotate(3deg); }
+}
+
+/* Scene-level breathing — scales the whole scene subtly */
+@keyframes sceneBreathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.012); }
+}
+
+/* Quick click pop — translateY + scale punch */
+@keyframes clickBounce {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-7px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes clickBounceFever {
+  0%   { transform: translateY(0) scale(1) rotate(0deg); }
+  40%  { transform: translateY(-10px) scale(1.12) rotate(-2deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
 }
 
 @keyframes float1 {
