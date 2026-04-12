@@ -527,7 +527,7 @@ function releaseTrack(track) {
     var fameGain  = tier.fameGain * (gs.fameMultiplier || 1);
     gs.money += moneyGain;
     gs.fame  += fameGain;
-    var skillGain = { "F": 1, "D": 2, "C": 3, "B": 5, "A": 10, "S": 20 }[tier.label] || 1;
+    var skillGain = { "F": 1, "D": 2, "C": 3, "B": 5, "A": 8, "S": 15 }[tier.label] || 1;
     gs.skill += skillGain;
     SOUND.releaseSuccess();
     showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain) + ", SP +" + skillGain + " [" + tier.label + "]");
@@ -1643,7 +1643,7 @@ function startTutorial() {
 // One-time detailed modals when a new system unlocks via Fame threshold.
 var UNLOCK_NOTIFICATIONS = {
   album: {
-    fame: 30,
+    fame: 50,
     icon: "💿",
     title: "앨범 시스템",
     desc: "트랙을 5~10곡 묶어서 앨범으로 발매할 수 있어요.\n\n" +
@@ -1653,7 +1653,7 @@ var UNLOCK_NOTIFICATIONS = {
       "• 10곡 전부 같은 타입 = SSS 이스터에그!",
   },
   relic: {
-    fame: 100,
+    fame: 300,
     icon: "🏺",
     title: "렐릭 시스템",
     desc: "앨범을 발매하면 확률로 희귀 렐릭이 드롭돼요.\n\n" +
@@ -1664,7 +1664,7 @@ var UNLOCK_NOTIFICATIONS = {
       "• STUDIO 탭에서 컬렉션 확인 가능",
   },
   pet: {
-    fame: 200,
+    fame: 1000,
     icon: "🐾",
     title: "펫 시스템",
     desc: "펫을 구매하고 키워서 강력한 보너스를 받으세요.\n\n" +
@@ -1675,7 +1675,7 @@ var UNLOCK_NOTIFICATIONS = {
       "• 전설의 펫 '뮤'도 숨어 있어요...",
   },
   collab: {
-    fame: 500,
+    fame: 2000,
     icon: "🎤",
     title: "콜라보 시스템",
     desc: "유명 아티스트와 함께 트랙을 만들 수 있어요.\n\n" +
