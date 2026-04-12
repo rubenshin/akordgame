@@ -274,9 +274,11 @@ function renderTracksTab() {
 // Extracted original tracks list HTML into its own helper
 function renderTrackListHtml() {
   var html = '';
-  var canAffordTrack = gs.money >= gs.trackCost;
+  var activeTracks = gs.tracks.filter(function(t) { return !t.released && !t.albumReleased; });
+  var slotsFull = activeTracks.length >= gs.trackSlots;
+  var canAffordTrack = gs.money >= gs.trackCost && !slotsFull;
   html += '<div class="tracks-header">';
-  html += '  <button class="make-track-btn' + (canAffordTrack ? '' : ' disabled') + '" id="makeTrackBtn">🎵 새 트랙 제작 <span style="font-size:11px;opacity:0.7;">(' + formatMoney(gs.trackCost) + ')</span></button>';
+  html += '  <button class="make-track-btn' + (canAffordTrack ? '' : ' disabled') + '" id="makeTrackBtn">🎵 새 트랙 제작 <span style="font-size:11px;opacity:0.7;">(' + formatMoney(gs.trackCost) + ' · ' + activeTracks.length + '/' + gs.trackSlots + ')</span></button>';
   html += '</div>';
 
   // Only show unreleased + not-album-released in main track list

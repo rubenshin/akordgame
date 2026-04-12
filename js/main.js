@@ -418,6 +418,13 @@ function buyUpgrade(upgId) {
 
 // ── Track creation ────────────────────────────────────────────────────────────
 function makeTrack() {
+  // Check track slot limit
+  var activeTracks = gs.tracks.filter(function(t) { return !t.released && !t.albumReleased; });
+  if (activeTracks.length >= gs.trackSlots) {
+    showToast("트랙 슬롯이 가득 찼습니다! (" + gs.trackSlots + "/" + gs.trackSlots + ") 발매하거나 앨범에 넣으세요", true);
+    return;
+  }
+
   if (gs.money < gs.trackCost) {
     showToast("자금이 부족합니다! (" + formatMoney(gs.trackCost) + " 필요)");
     return;
