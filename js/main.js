@@ -129,7 +129,7 @@ function onCharacterClick() {
 
   showClickPopup(earn, gs.fever);
   triggerCharacterClick();
-  if (gs.fever) SOUND.clickFever(); else SOUND.click();
+  SOUND.click();
   renderMoney();
   renderVibe();
 }
