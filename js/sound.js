@@ -135,7 +135,7 @@ var SOUND = (function() {
   }
 
   function clickFever() {
-    tone(1000 + Math.random() * 150, 0.08, "square", 0.18);
+    tone(1100, 0.08, "square", 0.18);
   }
 
   function trackCreate() {
