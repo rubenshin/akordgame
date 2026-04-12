@@ -31,6 +31,7 @@ function createDefaultState() {
     soundMuted: false,
     endingAchieved: false,
     tutorialStep: 0,     // 0=not started, 1-5=in progress, 6=done
+    notifiedUnlocks: [],  // ["album", "relic", "pet", "collab"]
     // Computed bonuses (recalculated via recalcBonuses)
     clickMoney: CONFIG.BASE_CLICK_MONEY,
     vibePerClick: CONFIG.VIBE_PER_CLICK,

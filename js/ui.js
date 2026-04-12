@@ -290,9 +290,11 @@ function renderTrackListHtml() {
     sorted.forEach(function(track) {
       var qlabel = getTrackQualityLabel(track.quality);
 
+      var featTag = track.collabArtist ? '<span class="feat-tag">feat. ' + track.collabArtist + '</span>' : '';
+
       html += '<div class="track-item" data-track="' + track.id + '">';
       html += '  <div class="track-info">';
-      html += '    <div class="track-name">' + track.name + '</div>';
+      html += '    <div class="track-name">' + track.name + featTag + '</div>';
       html += '    <div class="track-meta">퀄리티 <span class="q-label q-' + qlabel + '">' + qlabel + '</span></div>';
       html += '  </div>';
       html += '  <div class="track-actions">';
@@ -370,10 +372,11 @@ function openAlbumModal() {
   var html = '';
   available.slice().reverse().forEach(function(t) {
     var qlabel = getTrackQualityLabel(t.quality);
+    var featTag = t.collabArtist ? '<span class="feat-tag">feat. ' + t.collabArtist + '</span>' : '';
     html += '<div class="album-track-row" data-album-track="' + t.id + '">';
     html += '  <div class="album-track-check"></div>';
     html += '  <div class="album-track-info">';
-    html += '    <div class="album-track-name">' + t.name + '</div>';
+    html += '    <div class="album-track-name">' + t.name + featTag + '</div>';
     html += '    <div class="album-track-meta">퀄리티 ' + qlabel + '</div>';
     html += '  </div>';
     html += '</div>';

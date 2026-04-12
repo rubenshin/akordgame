@@ -1646,6 +1646,16 @@ body {
   vertical-align: middle;
 }
 
+/* ── Featuring Tag ── */
+.feat-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 500;
+  color: #e898bf;
+  margin-left: 6px;
+  opacity: 0.8;
+}
+
 .type-chip.t-hiphop     { background: rgba(232,152,191,0.15); color: #e898bf; border: 1px solid rgba(232,152,191,0.3); }
 .type-chip.t-rnb        { background: rgba(167,139,202,0.15); color: #a78bca; border: 1px solid rgba(167,139,202,0.3); }
 .type-chip.t-pop        { background: rgba(240,160,48,0.15);  color: #f0a030; border: 1px solid rgba(240,160,48,0.3); }

@@ -542,6 +542,9 @@ function checkStageAdvance() {
     }
   }
 
+  // Check system unlock notifications alongside stage advance
+  checkUnlockNotifications();
+
   if (target <= gs.currentStage) return;
 
   // Stagger promotions so each transition has time to animate
@@ -1464,6 +1467,8 @@ function doCollab(artistId, forceType) {
     released: false,
     albumReleased: false,
     isCollab: true,
+    collabArtist: artist.name,
+    collabTier: artist.tier,
   };
 
   gs.tracks.push(track);
@@ -1605,4 +1610,30 @@ function startTutorial() {
   gs.tutorialStep = 1;
   showTutorialStep(1);
   saveGame();
+}
+
+// ── System Unlock Notifications ─────────────────────────────────────────────
+// One-time tutorial toasts when a new system unlocks via Fame threshold.
+var UNLOCK_NOTIFICATIONS = {
+  album:  { fame: 30,  text: "💿 앨범 시스템 해금! TRACKS 탭에서 앨범을 만들 수 있어요" },
+  relic:  { fame: 100, text: "🏺 렐릭 시스템 해금! 앨범 발매 시 희귀 유물이 드롭됩니다" },
+  pet:    { fame: 200, text: "🐾 펫 시스템 해금! SHOP에서 펫을 구매하고 강화하세요" },
+  collab: { fame: 500, text: "🎤 콜라보 해금! STUDIO에서 유명 아티스트와 협업하세요" },
+};
+
+function checkUnlockNotifications() {
+  if (!gs.notifiedUnlocks) gs.notifiedUnlocks = [];
+
+  var keys = Object.keys(UNLOCK_NOTIFICATIONS);
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i];
+    if (gs.notifiedUnlocks.indexOf(key) !== -1) continue;
+    var unlock = UNLOCK_NOTIFICATIONS[key];
+    if (gs.fame >= unlock.fame) {
+      gs.notifiedUnlocks.push(key);
+      showEventToast(unlock.text);
+      saveGame();
+      return; // one at a time
+    }
+  }
 }
