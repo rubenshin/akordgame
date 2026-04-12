@@ -14,7 +14,7 @@ const CONFIG = {
     { minSkill: 0,   label: "F", fameGain: 0,  fameLoss: 5,  moneyMult: 0.2, successRate: 0.3 },
     { minSkill: 10,  label: "D", fameGain: 2,  fameLoss: 3,  moneyMult: 0.5, successRate: 0.5 },
     { minSkill: 25,  label: "C", fameGain: 5,  fameLoss: 1,  moneyMult: 1.0, successRate: 0.75 },
-    { minSkill: 50,  label: "B", fameGain: 10, fameLoss: 0,  moneyMult: 2.0, successRate: 1.0 },
+    { minSkill: 50,  label: "B", fameGain: 10, fameLoss: 0,  moneyMult: 2.0, successRate: 0.9 },
     { minSkill: 80,  label: "A", fameGain: 20, fameLoss: 0,  moneyMult: 4.0, successRate: 1.0 },
     { minSkill: 120, label: "S", fameGain: 50, fameLoss: 0,  moneyMult: 8.0, successRate: 1.0 },
   ],
