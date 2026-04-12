@@ -180,6 +180,10 @@ const UPGRADES = [
   { id: "fever1", name: "피버 연장 I",         desc: "피버 +4초",            price: 30000,      effect: { feverBonus: 4000 } },
   { id: "fever2", name: "피버 연장 II",        desc: "피버 +8초",            price: 200000,     effect: { feverBonus: 8000 } },
   { id: "fever3", name: "피버 연장 III",       desc: "피버 +15초",           price: 300000000,  effect: { feverBonus: 15000 } },
+  // Idle Skill tiers (auto SP generation per minute)
+  { id: "iskill1", name: "자동 연습 I",        desc: "자동 SP +1/분",         price: 100000,    effect: { idleSkill: 1 } },
+  { id: "iskill2", name: "자동 연습 II",       desc: "자동 SP +3/분",         price: 2000000,   effect: { idleSkill: 3 } },
+  { id: "iskill3", name: "자동 연습 III",      desc: "자동 SP +10/분",        price: 30000000,  effect: { idleSkill: 10 } },
 ];
 
 const TRACK_NAMES = {

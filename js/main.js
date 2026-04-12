@@ -220,7 +220,12 @@ function startFever() {
 // ── Idle tick ────────────────────────────────────────────────────────────────
 function idleTick() {
   gs.money += gs.idleMoneyPerMin / 60;
+  // Auto SP from "자동 연습" upgrades
+  if (gs.idleSkillPerMin) {
+    gs.skill += gs.idleSkillPerMin / 60;
+  }
   renderMoney();
+  renderStats();
 }
 
 // ── Panel toggle ─────────────────────────────────────────────────────────────
@@ -515,8 +520,10 @@ function releaseTrack(track) {
     var fameGain  = tier.fameGain * (gs.fameMultiplier || 1);
     gs.money += moneyGain;
     gs.fame  += fameGain;
+    var skillGain = { "F": 1, "D": 2, "C": 3, "B": 5, "A": 10, "S": 20 }[tier.label] || 1;
+    gs.skill += skillGain;
     SOUND.releaseSuccess();
-    showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain) + " [" + tier.label + "]");
+    showToast("🎉 " + track.name + " 발매 성공! +" + formatMoney(moneyGain) + ", FAME +" + Math.floor(fameGain) + ", SP +" + skillGain + " [" + tier.label + "]");
   } else {
     // Fail
     gs.fame = Math.max(0, gs.fame - tier.fameLoss);

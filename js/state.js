@@ -46,6 +46,7 @@ function createDefaultState() {
     enhanceCost: CONFIG.ENHANCE_SKILL_COST,
     releaseBonus: 0,
     trackSlots: 3,
+    idleSkillPerMin: 0,
     // Timestamps
     lastSaveTime: Date.now(),
   };
@@ -56,6 +57,7 @@ let gs = createDefaultState();
 function recalcBonuses() {
   let clickBonus = 0;
   let idleBonus = 0;
+  let idleSkillBonus = 0;
   let clickMult = 1;
   let idleMult = 1;
   let allMult = 1;
@@ -83,10 +85,11 @@ function recalcBonuses() {
     var upg = UPGRADES.find(function(u) { return u.id === upgId; });
     if (!upg) return;
     var e = upg.effect;
-    if (e.clickBonus) clickBonus += e.clickBonus;
-    if (e.idleBonus)  idleBonus  += e.idleBonus;
-    if (e.vibeBonus)  vibeBonus  += e.vibeBonus;
-    if (e.feverBonus) feverBonus += e.feverBonus;
+    if (e.clickBonus)    clickBonus     += e.clickBonus;
+    if (e.idleBonus)     idleBonus      += e.idleBonus;
+    if (e.idleSkill)     idleSkillBonus += e.idleSkill;
+    if (e.vibeBonus)     vibeBonus      += e.vibeBonus;
+    if (e.feverBonus)    feverBonus     += e.feverBonus;
   });
 
   // Walk owned studio upgrades
@@ -160,6 +163,7 @@ function recalcBonuses() {
   gs.releaseBonus      = releaseBonus;
   gs.trackSlots        = 3 + trackSlotsBonus;
   gs.fameMultiplier    = fameMult;
+  gs.idleSkillPerMin   = idleSkillBonus;
 }
 
 function saveGame() {
