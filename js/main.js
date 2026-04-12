@@ -827,34 +827,44 @@ function computeAlbumGrade(tracks) {
   var dom = 0;
   types.forEach(function(k) { if (counts[k] > dom) dom = counts[k]; });
 
-  // 1) Easter-egg / legendary: all tracks single type
+  // 1) Cohesion grade from type composition
+  var cohesionGrade;
   if (dom === n) {
-    if (n === 10) return { grade: "SSS", dom: dom, distinct: distinct, n: n, typeCounts: counts };
-    if (n === 9)  return { grade: "S",   dom: dom, distinct: distinct, n: n, typeCounts: counts };
-    if (n === 8)  return { grade: "A+",  dom: dom, distinct: distinct, n: n, typeCounts: counts };
-    if (n >= 6)   return { grade: "A",   dom: dom, distinct: distinct, n: n, typeCounts: counts };
-    // n === 5
-    return { grade: "B+", dom: dom, distinct: distinct, n: n, typeCounts: counts };
-  }
-
-  // 2) Diversity cap: n>=6 with 3+ distinct types → max B
-  if (n >= 6 && distinct >= 3) {
-    return { grade: "B", dom: dom, distinct: distinct, n: n, typeCounts: counts };
-  }
-
-  // 3) Standard ratio-based grades
-  var grade;
-  if (dom >= n - 1) {
-    grade = "B+";
+    if (n === 10)      cohesionGrade = "SSS";
+    else if (n === 9)  cohesionGrade = "S";
+    else if (n === 8)  cohesionGrade = "A+";
+    else if (n >= 6)   cohesionGrade = "A";
+    else               cohesionGrade = "B+";
+  } else if (n >= 6 && distinct >= 3) {
+    cohesionGrade = "B";
+  } else if (dom >= n - 1) {
+    cohesionGrade = "B+";
   } else if (dom >= n - 2) {
-    grade = "B";
+    cohesionGrade = "B";
   } else if (dom >= Math.ceil(n / 2)) {
-    grade = "C";
+    cohesionGrade = "C";
   } else {
-    grade = "E";
+    cohesionGrade = "E";
   }
 
-  return { grade: grade, dom: dom, distinct: distinct, n: n, typeCounts: counts };
+  // 2) Quality cap — low avg quality limits the album grade
+  var totalQ = 0;
+  tracks.forEach(function(t) { totalQ += (t.quality || 0) + (gs.trackQualityBonus || 0); });
+  var avgQ = totalQ / n;
+
+  var gradeOrder = ["E", "C", "B", "B+", "A", "A+", "S", "SSS"];
+  var qualityCap;
+  if (avgQ < 10)       qualityCap = "E";    // F-tier
+  else if (avgQ < 25)  qualityCap = "C";    // D-tier
+  else if (avgQ < 50)  qualityCap = "B";    // C-tier
+  else if (avgQ < 80)  qualityCap = "B+";   // B-tier
+  else                 qualityCap = "SSS";  // A+ = no cap
+
+  var cohesionIdx = gradeOrder.indexOf(cohesionGrade);
+  var capIdx = gradeOrder.indexOf(qualityCap);
+  var finalGrade = (capIdx < cohesionIdx) ? qualityCap : cohesionGrade;
+
+  return { grade: finalGrade, dom: dom, distinct: distinct, n: n, typeCounts: counts, avgQuality: Math.floor(avgQ) };
 }
 
 // ── Create and release an album ─────────────────────────────────────────────
